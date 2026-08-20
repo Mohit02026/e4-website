@@ -3,7 +3,9 @@ import { Barlow_Condensed, Lato } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/Navbar";
 import TopBar from "@/components/TopBar";
-import { ALLOW_INDEXING, SITE_URL } from "@/lib/site";
+import Script from "next/script";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { ALLOW_INDEXING, GA_MEASUREMENT_ID, SITE_URL } from "@/lib/site";
 import SmoothScroll from "@/components/SmoothScroll";
 import PageBorder from "@/components/PageBorder";
 
@@ -52,6 +54,40 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="main-wrapper relative flex-1">{children}</main>
         <PageBorder />
       </body>
+      {GA_MEASUREMENT_ID && (
+        <>
+          {/* Consent defaults, denied. Must execute before gtag is configured,
+              which is why this is `beforeInteractive` — those run before any
+              Next module, in document order, ahead of GoogleAnalytics below.
+              In this state gtag loads and reports cookielessly but writes no
+              cookies, so analytics works without storing anything until a
+              visitor consents. `wait_for_update` gives a stored decision a
+              moment to arrive before the first hit is sent. */}
+          <Script
+            id="ga-consent-default"
+            strategy="beforeInteractive"
+            dangerouslySetInnerHTML={{
+              __html: `
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('consent','default',{
+  ad_storage:'denied',
+  ad_user_data:'denied',
+  ad_personalization:'denied',
+  analytics_storage:'denied',
+  wait_for_update:500
+});
+`,
+            }}
+          />
+          {/* Next's own component rather than the raw gtag snippet: this app
+              navigates client-side, and the bare snippet only reports a pageview
+              on a full document load. This one also fires on route changes.
+              Rendered only when the ID is set, so local and preview traffic
+              stays out of the property. */}
+          <GoogleAnalytics gaId={GA_MEASUREMENT_ID} />
+        </>
+      )}
     </html>
   );
 }

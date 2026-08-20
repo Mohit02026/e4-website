@@ -32,6 +32,16 @@ export default function PrivacyPage() {
         keep it running securely.
       </p>
       <p>
+        <strong>Analytics.</strong> We use Google Analytics to see how the site
+        is used — pages viewed, how visitors arrived, roughly where in the world
+        they are, and what device they used. It runs with storage consent denied
+        by default, so it measures traffic without writing a cookie or
+        identifying you between visits. We do not send it your name, email
+        address or anything you type into a form. Our{" "}
+        <a href="/legals/cookie-policy">Cookie Policy</a> lists the cookies and
+        how to refuse them.
+      </p>
+      <p>
         We do not ask for payment details through this site, and we do not
         collect special category data such as health or biometric information.
       </p>
@@ -40,6 +50,7 @@ export default function PrivacyPage() {
       <ul>
         <li>To answer your enquiry and discuss working together.</li>
         <li>To keep the site available, secure and working correctly.</li>
+        <li>To understand how the site is used so we can improve it.</li>
         <li>To meet our legal and record-keeping obligations.</li>
       </ul>
       <p>
@@ -61,6 +72,7 @@ export default function PrivacyPage() {
         <li>Our website hosting provider, which serves these pages.</li>
         <li>Our content and database provider, which stores article content.</li>
         <li>Our email provider, which carries correspondence with you.</li>
+        <li>Google Analytics, which measures how the site is used.</li>
       </ul>
       <p>
         Some of these providers operate servers outside your country. Where
@@ -95,8 +107,9 @@ export default function PrivacyPage() {
 
       <h2>Cookies</h2>
       <p>
-        This site does not set cookies. See our{" "}
-        <a href="/legals/cookie-policy">Cookie Policy</a> for detail.
+        The site sets analytics cookies only. Our{" "}
+        <a href="/legals/cookie-policy">Cookie Policy</a> lists them and explains
+        how to refuse or remove them.
       </p>
 
       <h2>Changes to this policy</h2>

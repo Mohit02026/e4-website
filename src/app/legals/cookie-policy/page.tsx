@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/legals/cookie-policy" },
   title: "Cookie Policy | Exchange Four Agency",
   description:
-    "This site sets no cookies and runs no analytics or advertising trackers.",
+    "How www.exchangefour.com uses cookies, which ones Google Analytics sets, and how to refuse them.",
 };
 
 export default function CookiePage() {
@@ -16,18 +16,55 @@ export default function CookiePage() {
         it can recognise you on a later visit or track what you do across sites.
       </p>
 
-      <h2>This site does not use cookies</h2>
+      <h2>Analytics, and why no cookie is stored yet</h2>
       <p>
-        www.exchangefour.com sets no cookies. There are no analytics cookies, no
-        advertising or retargeting pixels, and no third-party trackers embedded in
-        these pages. That is why you are not asked to accept anything when you
-        arrive — there is nothing to consent to.
+        We use Google Analytics to understand how the site is used — which pages
+        are read, how visitors arrive, and where they leave. It is the only
+        tool on the site capable of setting a cookie. We do not run advertising
+        or retargeting pixels, and we do not sell what it collects.
       </p>
       <p>
-        We also do not store anything in your browser’s local or session storage.
+        It is configured with storage consent <strong>denied by default</strong>.
+        In that state it measures traffic without writing anything to your
+        browser — no cookie is created, and nothing identifies you between
+        visits. Unless and until you tell us otherwise, that is how it runs.
+      </p>
+      <p>
+        If you later consent to analytics storage, Google Analytics would set
+        these cookies:
+      </p>
+      <ul>
+        <li>
+          <strong>_ga</strong> — distinguishes one visitor from another. Expires
+          after two years.
+        </li>
+        <li>
+          <strong>_ga_&lt;id&gt;</strong> — keeps track of the current visit.
+          Expires after two years.
+        </li>
+      </ul>
+      <p>
+        Either way, what is measured is how the site is used, not who you are. We
+        do not send your name, email address or anything you type into a form to
+        Google Analytics.
       </p>
 
-      <h2>What happens instead</h2>
+      <h2>Refusing or removing them</h2>
+      <p>
+        Nothing is stored unless you consent, so there is nothing to refuse
+        today. You can also block or delete cookies in your browser settings at
+        any time; the site works normally without them. Google also publishes a{" "}
+        <a
+          href="https://tools.google.com/dlpage/gaoptout"
+          rel="noopener noreferrer"
+          target="_blank"
+        >
+          browser add-on
+        </a>{" "}
+        that opts you out of Google Analytics across every site that uses it.
+      </p>
+
+      <h2>What is not a cookie</h2>
       <p>
         Our hosting provider records standard technical information each time a
         page is served, such as IP address, browser type and the page requested.
@@ -49,9 +86,8 @@ export default function CookiePage() {
 
       <h2>If this changes</h2>
       <p>
-        Should we later introduce analytics or any other cookie-setting tool, we
-        will update this page before doing so and, where consent is required, ask
-        for it first.
+        Should we add any further cookie-setting tool, we will update this page
+        before doing so.
       </p>
 
       <h2>Contact</h2>
