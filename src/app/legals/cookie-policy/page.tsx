@@ -16,23 +16,15 @@ export default function CookiePage() {
         it can recognise you on a later visit or track what you do across sites.
       </p>
 
-      <h2>Analytics, and why no cookie is stored yet</h2>
+      <h2>The cookies this site sets</h2>
       <p>
         We use Google Analytics to understand how the site is used — which pages
-        are read, how visitors arrive, and where they leave. It is the only
-        tool on the site capable of setting a cookie. We do not run advertising
-        or retargeting pixels, and we do not sell what it collects.
+        are read, how visitors arrive, and where they leave. It is the only tool
+        on the site that sets a cookie. We do not run advertising or retargeting
+        pixels, we have advertising signals switched off, and we do not sell what
+        it collects.
       </p>
-      <p>
-        It is configured with storage consent <strong>denied by default</strong>.
-        In that state it measures traffic without writing anything to your
-        browser — no cookie is created, and nothing identifies you between
-        visits. Unless and until you tell us otherwise, that is how it runs.
-      </p>
-      <p>
-        If you later consent to analytics storage, Google Analytics would set
-        these cookies:
-      </p>
+      <p>Google Analytics sets these cookies:</p>
       <ul>
         <li>
           <strong>_ga</strong> — distinguishes one visitor from another. Expires
@@ -44,16 +36,15 @@ export default function CookiePage() {
         </li>
       </ul>
       <p>
-        Either way, what is measured is how the site is used, not who you are. We
-        do not send your name, email address or anything you type into a form to
-        Google Analytics.
+        What is measured is how the site is used, not who you are. We do not send
+        your name, email address or anything you type into a form to Google
+        Analytics.
       </p>
 
       <h2>Refusing or removing them</h2>
       <p>
-        Nothing is stored unless you consent, so there is nothing to refuse
-        today. You can also block or delete cookies in your browser settings at
-        any time; the site works normally without them. Google also publishes a{" "}
+        You can block or delete cookies in your browser settings at any time, and
+        the site works normally without them. Google also publishes a{" "}
         <a
           href="https://tools.google.com/dlpage/gaoptout"
           rel="noopener noreferrer"

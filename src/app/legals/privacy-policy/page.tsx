@@ -34,10 +34,10 @@ export default function PrivacyPage() {
       <p>
         <strong>Analytics.</strong> We use Google Analytics to see how the site
         is used — pages viewed, how visitors arrived, roughly where in the world
-        they are, and what device they used. It runs with storage consent denied
-        by default, so it measures traffic without writing a cookie or
-        identifying you between visits. We do not send it your name, email
-        address or anything you type into a form. Our{" "}
+        they are, and what device they used. It sets cookies so that repeat
+        visits can be told apart. Advertising signals are switched off, and we do
+        not send it your name, email address or anything you type into a form.
+        Our{" "}
         <a href="/legals/cookie-policy">Cookie Policy</a> lists the cookies and
         how to refuse them.
       </p>

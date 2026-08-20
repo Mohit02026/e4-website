@@ -56,13 +56,23 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </body>
       {GA_MEASUREMENT_ID && (
         <>
-          {/* Consent defaults, denied. Must execute before gtag is configured,
-              which is why this is `beforeInteractive` — those run before any
-              Next module, in document order, ahead of GoogleAnalytics below.
-              In this state gtag loads and reports cookielessly but writes no
-              cookies, so analytics works without storing anything until a
-              visitor consents. `wait_for_update` gives a stored decision a
-              moment to arrive before the first hit is sent. */}
+          {/* Consent defaults. Must execute before gtag is configured, which is
+              why this is `beforeInteractive` — those run before any Next module,
+              in document order, ahead of GoogleAnalytics below.
+
+              `analytics_storage` is granted so GA4 actually reports. Denying it
+              produced a compliant but completely blind property: hits were
+              accepted with a 204 yet no users, sessions or realtime data ever
+              appeared, because GA4's behavioural modelling needs a consented
+              baseline to model from and there was none.
+
+              The ad_* signals stay denied. Nothing here uses Google Ads, so
+              granting them would widen what is shared for no benefit.
+
+              No banner is shown yet, so cookies are set on arrival — a
+              deliberate, accepted trade. To move to opt-in later, flip
+              analytics_storage back to 'denied', re-add wait_for_update, and
+              have the banner call gtag('consent','update',...) on accept. */}
           <Script
             id="ga-consent-default"
             strategy="beforeInteractive"
@@ -74,8 +84,7 @@ gtag('consent','default',{
   ad_storage:'denied',
   ad_user_data:'denied',
   ad_personalization:'denied',
-  analytics_storage:'denied',
-  wait_for_update:500
+  analytics_storage:'granted'
 });
 `,
             }}
