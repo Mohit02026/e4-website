@@ -1,0 +1,17 @@
+# Local planning and research docs — never ship these to a public host.
+session.md
+issues.md
+handoff.md
+reference-spec.md
+CLAUDE.md
+AGENTS.md
+.claude/
+
+# Build artefacts and deps: Railway installs and builds on its own.
+node_modules/
+.next/
+tsconfig.tsbuildinfo
+
+# Secrets come from Railway env vars, never from an uploaded file.
+.env
+.env.*
