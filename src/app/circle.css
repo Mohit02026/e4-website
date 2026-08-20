@@ -1,0 +1,1049 @@
+/* ==========================================================================
+   The single-circle graphic system.
+
+   Ported from the reference site's own stylesheets (homepage-circle.css,
+   orbit-rotation.css, styles.css + the Webflow-generated base) rather than
+   re-derived, because the geometry here is load-bearing: the scroll timelines
+   in useHomeTimelines.ts animate these exact properties and depend on the
+   exact transform-origins, so approximating any of it breaks the sequence.
+
+   See reference-spec.md for the full annotated source.
+   ========================================================================== */
+
+:root {
+  --e4-light: #f0e7e9;
+  --e4-dark: #0c1f39;
+  --e4-secondary: #194c8c;
+  --e4-primary: #ae9ea1;
+
+  --e4-primary-bg: var(--e4-light);
+  --e4-secondary-bg: var(--e4-dark);
+  --e4-tertiary-bg: var(--e4-secondary);
+
+  --e4-text-primary: var(--e4-dark);
+  --e4-text-secondary: var(--e4-light);
+  --e4-text-secondary-light: #6f6769;
+  --e4-text-secondary-dark: #989091;
+
+  --e4-lines-dark: #5a5052;
+  --e4-lines-light: #d4cacc;
+  --e4-lines-over-white: #ae9ea1a8;
+  --e4-lines-over-red: #f0e7e929;
+
+  --e4-dropshadow: var(--e4-secondary);
+}
+
+/* Scroll-driven page background. The reference only ever swaps body's
+   background-color here — text colour comes from explicit per-section classes,
+   because a section that sits over the dark mask is authored light. */
+body.dark {
+  background-color: var(--e4-secondary-bg);
+}
+
+body.red {
+  background-color: var(--e4-tertiary-bg);
+}
+
+body.overflow-hidden {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* `clip` rather than `hidden` on purpose: hidden would establish a scroll
+   container and break ScrollTrigger's pinning maths. */
+body {
+  overflow-x: clip;
+}
+
+/* --------------------------------------------------------------------------
+   Lenis — required for the inertial scrolling the scrub timings assume.
+   -------------------------------------------------------------------------- */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
+
+/* --------------------------------------------------------------------------
+   Navbar.
+
+   On the homepage the bar is transparent so the growing masks pass straight
+   under it — the reference scopes its opaque background to
+   :not(.homepage_body) for exactly this reason. dark-nav then flips the
+   hamburger and CTA to read against navy.
+   -------------------------------------------------------------------------- */
+.navbar_component {
+  background-color: var(--e4-light);
+}
+
+.navbar {
+  height: 65px;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+  border-bottom: 1px solid var(--e4-lines-over-white);
+}
+
+/* The custom bar the site injects above the navbar: the real logo, and the
+   gold CTA. Sits above everything except the page frame. */
+.topb {
+  position: fixed;
+  top: 0;
+  left: 4rem;
+  right: 0;
+  width: calc(100% - 4rem);
+  margin: auto;
+  z-index: 95;
+  display: flex;
+  justify-content: space-between;
+}
+
+.topb .topimg {
+  width: 250px;
+}
+
+.topb .topimg img {
+  width: auto;
+  max-height: 63px;
+  padding: 8px 5px 0;
+}
+
+.topb .topbtn {
+  display: inline-block;
+  padding: 20px 30px;
+  border: none;
+  background-color: #b98d37;
+  color: #fff;
+}
+
+.topb .topbtn a {
+  position: relative;
+  top: 3px;
+  left: -2px;
+}
+
+body.homepage_body .navbar_component {
+  background-color: transparent;
+}
+
+/* The bar is fixed, so the homepage hero can start at y=0 with the nav floating
+   over it (as the reference does). Every other page needs the height back. */
+body:not(.homepage_body) .main-wrapper {
+  padding-top: 65px;
+}
+
+body.dark-nav .navbar,
+body.red .navbar {
+  border-bottom-color: var(--e4-lines-over-red);
+}
+
+body.dark-nav .menu-icon2_line-top,
+body.dark-nav .menu-icon2_line-bottom,
+body.red .menu-icon2_line-top,
+body.red .menu-icon2_line-bottom {
+  background-color: #fff;
+}
+
+/* --------------------------------------------------------------------------
+   Trigger sections.
+
+   These min-heights are the scroll distances the timelines are calibrated
+   against — `end: "+=650%"` means 650% of *this* element. Changing a height
+   here retimes that timeline.
+   -------------------------------------------------------------------------- */
+.section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 100vw;
+  overflow-x: clip;
+}
+
+.hero_section {
+  position: relative;
+  display: flex;
+  flex-flow: row;
+  justify-content: space-between;
+  align-items: stretch;
+  min-height: 100svh;
+  overflow-x: clip;
+  pointer-events: none;
+  color: #1a1a1a;
+}
+
+/* centre, not space-between — measured off the reference's computed style.
+   space-between drops the h1 to the bottom of the viewport instead of the
+   middle, which throws off where every ring arc reads against the copy. */
+.hero_content {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  padding-top: 4rem;
+  padding-bottom: 3.125rem;
+  pointer-events: none;
+}
+
+.height-full {
+  height: 100%;
+}
+
+.services_section_text {
+  margin-top: -1.25rem;
+  color: var(--e4-dark);
+  text-transform: uppercase;
+  line-height: 1.2;
+}
+
+.text_indent_sm {
+  text-indent: 4rem;
+}
+
+.section.advantages_section {
+  z-index: 5;
+  min-height: 100svh;
+}
+
+.intersection_triggger {
+  position: relative;
+  z-index: 2;
+}
+
+.section.intersection_section {
+  justify-content: flex-start;
+  min-height: 150svh;
+}
+
+.section.text-zoom-in-second.unified_lines_trigger {
+  justify-content: flex-start;
+  min-height: 200svh;
+}
+
+.section.zoom-left-trigger,
+.section.services_section,
+.section.brand_carousel_trigger {
+  min-height: 100svh;
+}
+
+.text-zoom-in-first {
+  display: flex;
+  justify-content: center;
+}
+
+/* --------------------------------------------------------------------------
+   Typography / colour utilities carried over verbatim, because the sections
+   above are authored against these exact values.
+   -------------------------------------------------------------------------- */
+.heading-style-h1 {
+  font-size: 5rem;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.heading-style-h2 {
+  font-size: 4.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  padding-bottom: 10px;
+}
+
+.padding-xxlarge {
+  padding: 5rem;
+}
+
+/* --------------------------------------------------------------------------
+   Contact section that closes the inner pages.
+
+   The reference carries this on /about and /services (as
+   .section_contact_form.contact_section) but NOT on the homepage, where the
+   same section ships with display:none. It is a distinct section, not part of
+   the footer — which is why removing the footer CTA earlier wrongly took it off
+   the inner pages too.
+   -------------------------------------------------------------------------- */
+.section_contact_form.contact_section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100svh;
+  color: var(--e4-text-primary);
+}
+
+.content_wrapper {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(2.5rem, 5vw, 5rem);
+  align-items: start;
+}
+
+@media screen and (min-width: 992px) {
+  .content_wrapper {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media screen and (max-width: 991px) {
+  .heading-style-h1 {
+    font-size: clamp(2.5rem, 9vw, 4rem);
+  }
+
+  .padding-xxlarge {
+    padding: 3rem 1.5rem;
+  }
+
+  .section_contact_form.contact_section {
+    min-height: auto;
+  }
+}
+
+.text_indent {
+  text-indent: 6rem;
+}
+
+.text-color-alternate {
+  color: var(--e4-light);
+}
+
+.text-color-secondary {
+  color: var(--e4-text-secondary);
+}
+
+.adv_box {
+  background-color: #0c1f3914;
+  padding: 0.5rem 0.75rem;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 500;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+@media screen and (max-width: 991px) {
+  .heading-style-h2 {
+    font-size: clamp(2rem, 6vw, 3rem);
+  }
+
+  .text_indent {
+    text-indent: 2rem;
+  }
+
+  .section.intersection_section,
+  .section.text-zoom-in-second.unified_lines_trigger {
+    min-height: 80svh;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fixed overlay host. z-index -1 keeps it behind normal-flow content but
+   still above body's background, so the growing masks read as page-wide
+   colour changes.
+   -------------------------------------------------------------------------- */
+.section.rotator_section {
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* --------------------------------------------------------------------------
+   Corner lines that close into an X
+   -------------------------------------------------------------------------- */
+.init_lines_container {
+  position: absolute;
+  top: -4px;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  max-width: 100vw;
+  min-height: 100vh;
+}
+
+.border_square {
+  position: relative;
+  top: 0;
+  width: 50%;
+  height: 100vh;
+}
+
+.border_square.left {
+  left: 0;
+}
+
+.border_square.right {
+  right: 0;
+}
+
+.border_square_line_1,
+.border_square_line_2 {
+  position: absolute;
+  height: 1px;
+  width: 200%;
+  background-color: var(--e4-lines-over-white);
+}
+
+.border_square.left .border_square_line_1 {
+  transform: translate(-50%, 50vh) rotate(45deg);
+  transform-origin: center right;
+}
+
+.border_square.left .border_square_line_2 {
+  transform: translate(-50%, 50vh) rotate(-45deg);
+  transform-origin: center right;
+}
+
+.border_square.right .border_square_line_1 {
+  transform: translate(0%, 50vh) rotate(-45deg);
+  transform-origin: center left;
+}
+
+.border_square.right .border_square_line_2 {
+  transform: translate(0%, 50vh) rotate(45deg);
+  transform-origin: center left;
+}
+
+.border_square .circle_center {
+  opacity: 1 !important;
+}
+
+/* --------------------------------------------------------------------------
+   The two rings
+   -------------------------------------------------------------------------- */
+.circle-section-container {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
+}
+
+.circle-section,
+.init-circle-section {
+  aspect-ratio: 1;
+  border-radius: 100%;
+  width: 96vw;
+  height: 96vw;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  overflow: visible;
+}
+
+/* Ring #1 — the persistent one every timeline re-transforms. */
+.circle-section {
+  position: relative;
+  top: 55vw;
+  transform-origin: center center;
+}
+
+/* Ring #2 — sits an equal distance above, so the intersection timeline
+   converges both onto the same point. */
+/* left/right MUST stay auto: the flex centering on .circle-section-container
+   then supplies the static position, so both rings share a horizontal centre
+   and differ only by the ±55vw vertical offset. Pinning `left: 0` shifts this
+   ring off that shared axis and the two arcs stop reading as one diagonal. */
+.init-circle-section {
+  position: absolute;
+  top: -55vw;
+  margin: auto;
+  left: auto;
+  right: auto;
+  background-color: transparent;
+}
+
+.init-circle-section-inner {
+  aspect-ratio: 1;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  border: 1px solid var(--e4-lines-over-white);
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible;
+}
+
+/* The mobile carousel hides the ring outline while the spokes fade away. The
+   reference toggles this on a ::before; the outline is a real element here. */
+.circle-section.hide-pseudo-el .circumference {
+  opacity: 0;
+}
+
+.circumference {
+  position: absolute;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--e4-lines-over-white);
+  border-radius: 100%;
+  transition: opacity 0.25s;
+  transition-delay: 0.5s;
+}
+
+/* --------------------------------------------------------------------------
+   Orbiting dot — 35s, always running
+   -------------------------------------------------------------------------- */
+.circle_orbit_container {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: auto;
+  z-index: 100;
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  animation: orbitRotation 35s linear infinite;
+}
+
+@keyframes orbitRotation {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.circle_orbit_element {
+  position: absolute;
+  left: -0.6875rem;
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: var(--e4-tertiary-bg);
+  filter: blur(3px);
+  border-radius: 100%;
+}
+
+.circle_orbit_element.light {
+  background-color: var(--e4-light);
+}
+
+.circle_orbit_element.border_square_orbit_el_left,
+.circle_orbit_element.border_square_orbit_el_right {
+  z-index: 10;
+  width: 1rem;
+  height: 1rem;
+  margin: auto;
+  top: calc(50% - 8px);
+}
+
+.circle_orbit_element.border_square_orbit_el_left {
+  left: calc(100% - 8px);
+}
+
+.circle_orbit_element.border_square_orbit_el_right {
+  left: auto;
+  right: calc(100% - 8px);
+}
+
+.circle_orbit_element.circle_center {
+  opacity: 0;
+}
+
+.center_circle {
+  position: absolute;
+  z-index: 100;
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: var(--e4-tertiary-bg);
+  opacity: 0;
+  filter: blur(3px);
+  border-radius: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   The four reveal masks. `inset: auto` is deliberate — it lets the flex
+   centering on .circle-section place them, so they grow from the circle's
+   centre instead of its top-left corner.
+   -------------------------------------------------------------------------- */
+.circle_mask,
+.circle_mask_light,
+.circle_mask_red {
+  position: absolute;
+  inset: auto;
+  width: 0vw;
+  height: 0vw;
+  border-radius: 100%;
+  z-index: 0;
+}
+
+.circle_mask {
+  background-color: var(--e4-secondary-bg);
+}
+
+.circle_mask_light {
+  background-color: var(--e4-primary-bg);
+}
+
+.circle_mask_red {
+  background-color: var(--e4-tertiary-bg);
+}
+
+.rect_mask {
+  position: absolute;
+  left: 50%;
+  width: 500%;
+  height: 500%;
+  background-color: var(--e4-secondary-bg);
+  opacity: 0;
+  transform-origin: 0;
+  transform: rotate(67.5deg);
+}
+
+/* --------------------------------------------------------------------------
+   The 16 spokes.
+
+   Each is a 250vw-wide bar anchored at the circle's centre via
+   transform-origin: 0 0, rotated in 22.5deg steps. The 1px
+   .slice-line-divider sits exactly on the rotation axis; the service copy
+   hangs off it at 70vw out.
+   -------------------------------------------------------------------------- */
+.circle-list-container {
+  z-index: 5;
+}
+
+.circle-list-el-container {
+  position: absolute;
+  left: 50%;
+  transform-origin: 0 0;
+  width: 250vw;
+  height: 26.25rem;
+  padding-left: 70vw;
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  overflow: visible;
+  background-color: transparent !important;
+}
+
+.circle-list-el-container:nth-child(2) { transform: rotateZ(22.5deg); }
+.circle-list-el-container:nth-child(3) { transform: rotateZ(45deg); }
+.circle-list-el-container:nth-child(4) { transform: rotateZ(67.5deg); }
+.circle-list-el-container:nth-child(5) { transform: rotateZ(90deg); }
+.circle-list-el-container:nth-child(6) { transform: rotateZ(112.5deg); }
+.circle-list-el-container:nth-child(7) { transform: rotateZ(135deg); }
+.circle-list-el-container:nth-child(8) { transform: rotateZ(157.5deg); }
+.circle-list-el-container:nth-child(9) { transform: rotateZ(180deg); }
+.circle-list-el-container:nth-child(10) { transform: rotateZ(202.5deg); }
+.circle-list-el-container:nth-child(11) { transform: rotateZ(225deg); }
+.circle-list-el-container:nth-child(12) { transform: rotateZ(247.5deg); }
+.circle-list-el-container:nth-child(13) { transform: rotateZ(270deg); }
+.circle-list-el-container:nth-child(14) { transform: rotateZ(292.5deg); }
+.circle-list-el-container:nth-child(15) { transform: rotateZ(315deg); }
+.circle-list-el-container:nth-child(16) { transform: rotateZ(337.5deg); }
+
+/* width is overwritten by setSliceLineWidth() to the viewport diagonal x1.2 */
+.slice-line-divider {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  opacity: 0;
+  transform-origin: 0 0;
+  display: flex;
+  justify-content: center;
+  transition: opacity 0.5s ease;
+}
+
+/* revealed by the unified-lines timeline flipping display to flex */
+.slice-line-divider.main {
+  opacity: 1;
+  display: none;
+}
+
+.slice-line-divider-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--e4-lines-over-white);
+  display: flex;
+  justify-content: center;
+}
+
+.slice-line-divider-id {
+  position: absolute;
+  top: -0.75rem;
+  left: 50vw;
+  z-index: 5;
+  gap: 6.25rem;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+}
+
+.line_corner_dot {
+  position: relative;
+  left: -0.25rem;
+  z-index: 10;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-top: auto;
+  margin-bottom: auto;
+  background-color: var(--e4-tertiary-bg);
+  filter: blur(2px);
+  border-radius: 100%;
+  pointer-events: none;
+  transition: all 0.25s;
+}
+
+.slice-line-number {
+  position: relative;
+  font-size: 1.5rem;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.circle-list-el-content {
+  opacity: 0.25;
+  max-width: 29.6875rem;
+  padding-top: 2rem;
+  gap: 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.circle-list-el-h2 {
+  font-size: 2rem;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* --------------------------------------------------------------------------
+   Brand carousel boxes — `left` is driven every tick by the line-intersection
+   solver, so no horizontal positioning belongs here.
+   -------------------------------------------------------------------------- */
+.box_row_container {
+  position: relative;
+  width: 100%;
+  padding-top: 2.25rem;
+  overflow: visible;
+}
+
+.box_row_container_inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  grid-auto-columns: 1fr;
+  gap: 2vw;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+
+.line_box_container {
+  position: absolute;
+  left: -100%;
+  aspect-ratio: 400 / 180;
+  width: 100%;
+  max-width: 25rem;
+  height: auto;
+  padding: 1rem 0.5px;
+  gap: 1rem;
+  border: 1px solid var(--e4-primary);
+  background-color: var(--e4-primary-bg);
+  color: var(--e4-text-primary);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.line_box_container.text_box {
+  aspect-ratio: 350 / 194;
+  padding: 2rem;
+  gap: 1rem;
+  border-color: var(--e4-lines-dark);
+  background-color: var(--e4-secondary-bg);
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.line_box_circle {
+  position: absolute;
+  top: -0.6rem;
+  z-index: 5;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 100%;
+  background-color: var(--e4-tertiary-bg);
+  filter: blur(2px);
+  pointer-events: none;
+}
+
+.box_logo {
+  flex: 0;
+  width: auto;
+  max-width: 100%;
+  height: 3.125rem;
+  object-fit: contain;
+}
+
+.box_info_text {
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.mask_text_fade_in {
+  opacity: 0;
+}
+
+.mask_text_fade_out {
+  color: var(--e4-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Footer — no background of its own, so it reads against whatever the masks
+   have left the page background as.
+   -------------------------------------------------------------------------- */
+.footer {
+  position: relative;
+  overflow: clip;
+  color: var(--e4-text-secondary);
+  font-size: 0.875rem;
+}
+
+.padding-small {
+  padding: 1rem;
+}
+
+.footer_content {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  padding-bottom: 1rem;
+  color: var(--e4-light);
+}
+
+.footer-divider {
+  display: none;
+}
+
+.flex_row {
+  display: flex;
+}
+
+.gap_2 {
+  gap: 1rem;
+}
+
+.footer_terms_link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer_terms_link:hover {
+  color: #404040;
+  text-decoration: underline;
+}
+
+@media screen and (max-width: 991px) {
+  .footer_content {
+    flex-flow: wrap-reverse;
+    gap: 1.5rem;
+    padding-bottom: 0;
+  }
+
+  .footer-divider {
+    display: block;
+    position: absolute;
+    top: -2rem;
+    width: 100%;
+    height: 1px;
+    background-color: #ffffff1a;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Fixed page frame
+   -------------------------------------------------------------------------- */
+.page_border_container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+.page_border_el {
+  position: relative;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: 100vw;
+  height: calc(100lvh + 1px);
+  border: 0.5rem solid var(--e4-secondary);
+  box-shadow: inset 0 0 40px 0 var(--e4-dropshadow);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  overflow: hidden;
+}
+
+.page_border_container.secondary {
+  --e4-dropshadow: var(--e4-dark);
+}
+
+.page_border_container.secondary .page_border_el {
+  border-color: var(--e4-dark);
+}
+
+/* --------------------------------------------------------------------------
+   Fixed hero wordmark
+   -------------------------------------------------------------------------- */
+.m_hero_title {
+  pointer-events: none;
+  align-self: center;
+  width: 100%;
+  padding-top: 7rem;
+}
+
+.hero_title {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 999;
+  height: 4rem;
+  font-size: 14rem;
+  color: var(--e4-secondary-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero_title_heading {
+  font-size: inherit;
+  width: 100%;
+  height: 11vw;
+  min-height: 1.75rem;
+  position: relative;
+}
+
+.hero_title_heading svg {
+  position: relative;
+  top: -1.125rem;
+  transition: color 0.25s ease;
+  width: 100%;
+  height: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile — the reference drops the whole desktop sequence below 992px
+   (main-mobile.js runs a reduced variant instead).
+   -------------------------------------------------------------------------- */
+@media screen and (max-width: 991px) {
+  .circle-list-container {
+    width: 100%;
+  }
+
+  .circle-list-el-container {
+    justify-content: flex-end;
+    width: 100%;
+    padding-left: 0;
+    padding-right: 1rem;
+  }
+
+  .circle-list-el-content {
+    max-width: 12.75rem;
+    padding-top: 0.9rem;
+    gap: 0.5rem;
+  }
+
+  .circle-list-el-h2 {
+    font-size: 1.2rem;
+  }
+
+  .circle_orbit_element {
+    width: 0.375rem;
+    height: 0.375rem;
+    left: -0.1875rem;
+  }
+
+  .center_circle {
+    width: 1rem;
+    height: 1rem;
+  }
+
+  .slice-line-divider-id {
+    gap: 1.5rem;
+    top: -0.35rem;
+    left: 74.5vw;
+  }
+
+  .line_corner_dot {
+    width: 0.21875rem;
+    height: 0.21875rem;
+    left: -0.109375rem;
+  }
+
+  .slice-line-number {
+    font-size: 0.6875rem;
+  }
+
+  .box_row_container_inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .line_box_container {
+    position: relative;
+    left: auto;
+    aspect-ratio: 308 / 116;
+    padding: 0.625rem 0.5rem;
+  }
+
+  .line_box_container.text_box {
+    aspect-ratio: auto;
+    padding: 1.25rem;
+  }
+
+  .init_lines_container {
+    z-index: 5;
+  }
+
+  .border_square {
+    top: 4px;
+  }
+
+  .hero_section {
+    padding-top: 3rem;
+  }
+
+  .m_hero_title {
+    padding-top: 2vw;
+  }
+
+  .hero_title {
+    padding-top: 0;
+  }
+
+  .hero_title_heading {
+    min-height: 1.5rem;
+  }
+}
