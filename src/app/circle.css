@@ -107,9 +107,22 @@ html.lenis body {
   right: 0;
   width: calc(100% - 4rem);
   margin: auto;
-  z-index: 95;
+  /* Above .navbar_component (95). That component paints the opaque light bar
+     and spans the full width, so at a lower z-index the logo and the gold CTA
+     were painted behind it on every non-homepage, and were unclickable
+     everywhere — the navbar's empty strip swallowed the pointer. */
+  z-index: 100;
   display: flex;
   justify-content: space-between;
+  /* The bar is a full-width flex container with a gap in the middle; letting it
+     receive pointer events would block whatever is beneath that gap. Only the
+     two real controls opt back in. */
+  pointer-events: none;
+}
+
+.topb .topimg,
+.topb .topbtn {
+  pointer-events: auto;
 }
 
 .topb .topimg {
@@ -134,6 +147,36 @@ html.lenis body {
   position: relative;
   top: 3px;
   left: -2px;
+}
+
+/* The bar was authored desktop-only: a 4rem left inset, a 250px logo slot and
+   a 20px/30px button. At 390px that left barely 200px for the logo and jammed
+   the gold CTA flush against the screen edge with no gutter and no room for its
+   label. */
+@media screen and (max-width: 991px) {
+  .topb {
+    left: 0;
+    width: 100%;
+    padding-left: 4.25rem; /* clears the hamburger */
+    padding-right: 0.75rem;
+    align-items: center;
+  }
+
+  .topb .topimg {
+    width: auto;
+    max-width: 42vw;
+  }
+
+  .topb .topimg img {
+    max-height: 44px;
+    padding: 6px 0 0;
+  }
+
+  .topb .topbtn {
+    padding: 12px 16px;
+    font-size: 0.8125rem;
+    white-space: nowrap;
+  }
 }
 
 body.homepage_body .navbar_component {

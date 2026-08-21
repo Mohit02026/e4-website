@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import Footer from "@/components/Footer";
 import ContactCta from "@/components/ContactCta";
-import { TEAM, PROCESS_STEPS, DIRECTION_TIMELINE } from "@/lib/content";
+import { TEAM, PROCESS_STEPS, DIRECTION_TIMELINE, initials } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
@@ -65,7 +65,29 @@ export default function AboutPage() {
             {TEAM.map((member, i) => (
               <Reveal key={member.name} delay={i * 0.1}>
                 <div className="group border border-line/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-line/60 hover:shadow-lg hover:shadow-line/10">
-                  <div className="mb-6 aspect-square w-full bg-gradient-to-br from-line/20 to-accent/10 transition-transform duration-500 group-hover:scale-[1.02]" />
+                  <div className="mb-6 aspect-square w-full overflow-hidden bg-gradient-to-br from-line/20 to-accent/10 transition-transform duration-500 group-hover:scale-[1.02]">
+                    {member.image ? (
+                      /* Plain <img>: these are static files under /public and the
+                         card fixes the aspect ratio, so next/image adds nothing
+                         here. Matches how TopBar loads the logo. */
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={member.image}
+                        alt={member.name}
+                        className="h-full w-full object-cover"
+                        loading="lazy"
+                      />
+                    ) : (
+                      /* Initials rather than an empty box, so a card without a
+                         photo reads as designed instead of broken. */
+                      <span
+                        aria-hidden="true"
+                        className="flex h-full w-full items-center justify-center font-[family-name:var(--font-heading)] text-5xl font-medium tracking-[0.02em] text-text-muted/40 select-none"
+                      >
+                        {initials(member.name)}
+                      </span>
+                    )}
+                  </div>
                   <p className="text-lg font-medium">{member.name}</p>
                   <p className="text-sm text-text-muted">{member.title}</p>
                 </div>

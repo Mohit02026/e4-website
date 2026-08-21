@@ -7,6 +7,7 @@ import Script from "next/script";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { ALLOW_INDEXING, GA_MEASUREMENT_ID, SITE_URL } from "@/lib/site";
 import SmoothScroll from "@/components/SmoothScroll";
+import RouteScrollReset from "@/components/RouteScrollReset";
 import PageBorder from "@/components/PageBorder";
 
 const barlowCondensed = Barlow_Condensed({
@@ -49,6 +50,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-screen flex-col bg-bg text-text">
         <SmoothScroll />
+        <RouteScrollReset />
         <Navbar />
         <TopBar />
         <main className="main-wrapper relative flex-1">{children}</main>
