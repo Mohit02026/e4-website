@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import { getPublishedPageByPath } from "@/lib/pages";
+import { renderArticleHtml, renderArticleMarkdown } from "@/lib/markdown";
 
 // Articles published after the last deploy still resolve — no rebuild needed.
 export const dynamic = "force-dynamic";
@@ -44,18 +45,6 @@ function formatDate(value: string | null) {
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
-/**
- * Wraps tables so they scroll inside their own box. body is `overflow-x: clip`
- * site-wide, so a wide table would otherwise just be cut off with no way to
- * reach the rest of it. Safe as a string transform because this HTML is our own
- * pipeline's output and article tables are never nested.
- */
-function wrapTables(html: string) {
-  return html
-    .replace(/<table/gi, '<div class="table-scroll"><table')
-    .replace(/<\/table>/gi, "</table></div>");
-}
-
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const page = await getPublishedPageByPath(`/blog/${slug}`);
@@ -63,6 +52,16 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
   if (!page) notFound();
 
   const date = formatDate(page.last_published ?? page.created_at);
+
+  /* Markdown first. `body_html` is the same article passed through the
+     pipeline's own converter, which drops tables and horizontal rules and
+     flattens lists — see lib/markdown for detail. It stays as a fallback so a
+     row without markdown still renders. */
+  const bodyHtml = page.body_markdown
+    ? await renderArticleMarkdown(page.body_markdown)
+    : page.body_html
+      ? renderArticleHtml(page.body_html)
+      : null;
 
   return (
     <>
@@ -109,19 +108,12 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
 
           <div className="mt-12 h-px w-full bg-line/30" />
 
-          {page.body_html ? (
+          {bodyHtml ? (
             <div
               className="article-body mt-12"
               // Trusted first-party pipeline output, not user input.
-              dangerouslySetInnerHTML={{ __html: wrapTables(page.body_html) }}
+              dangerouslySetInnerHTML={{ __html: bodyHtml }}
             />
-          ) : page.body_markdown ? (
-            // No rendered HTML for this row. Rather than ship a markdown
-            // dependency, show the source readably — visible enough that a gap
-            // in the pipeline gets noticed rather than silently rendering blank.
-            <div className="article-body mt-12 whitespace-pre-wrap">
-              {page.body_markdown}
-            </div>
           ) : (
             <p className="mt-12 text-text-muted">
               This article has no body content yet.
