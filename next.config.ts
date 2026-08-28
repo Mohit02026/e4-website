@@ -4,7 +4,7 @@ const nextConfig: NextConfig = {
   /**
    * `trailingSlash: true` was tried, to match the reference serving
    * exchangefour.com/about/ — but it also applies to route handlers, which made
-   * /api/test-supabase 308-redirect and broke that endpoint's contract.
+   * the API route this app had at the time 308-redirect and broke its contract.
    *
    * Not worth it: Next already answers the legacy /about/ form with a 308 to
    * /about, and a permanent redirect consolidates ranking signals perfectly

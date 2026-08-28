@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { getSupabase } from "@/lib/supabase";
 
 /**
  * Read access to the `pages` table — published SEO content written by the
@@ -41,7 +41,7 @@ export function normalisePath(path: string): string {
 }
 
 export async function listPublishedPages(): Promise<PageRow[]> {
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("pages")
     .select(LIST_COLUMNS)
     .eq("status", "published")
@@ -66,7 +66,7 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
   const target = normalisePath(path);
   if (target === "/") return null;
 
-  const { data, error } = await supabase
+  const { data, error } = await getSupabase()
     .from("pages")
     .select("*")
     .eq("status", "published")
