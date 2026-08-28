@@ -160,7 +160,7 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
             className={inputClass}
           />
           {errors.yourname && (
-            <p id={errorId("yourname")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+            <p id={errorId("yourname")} role="alert" className="mt-1 text-xs text-error">
               {errors.yourname.message}
             </p>
           )}
@@ -183,7 +183,7 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
             className={inputClass}
           />
           {errors.youremail && (
-            <p id={errorId("youremail")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+            <p id={errorId("youremail")} role="alert" className="mt-1 text-xs text-error">
               {errors.youremail.message}
             </p>
           )}
@@ -205,7 +205,7 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
             className={`${inputClass} resize-none`}
           />
           {errors.field && (
-            <p id={errorId("field")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+            <p id={errorId("field")} role="alert" className="mt-1 text-xs text-error">
               {errors.field.message}
             </p>
           )}
@@ -230,14 +230,14 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
             </span>
           </label>
           {errors.checkbox && (
-            <p id={errorId("checkbox")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+            <p id={errorId("checkbox")} role="alert" className="mt-1 text-xs text-error">
               {errors.checkbox.message}
             </p>
           )}
         </div>
 
         {status === "error" && (
-          <p role="alert" className="text-sm text-[#ff7171]">
+          <p role="alert" className="text-sm text-error">
             {errorMessage ?? "Something went wrong while submitting the form."}
           </p>
         )}
