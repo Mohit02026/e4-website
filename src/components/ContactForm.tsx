@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useState } from "react";
+import { useId, useState } from "react";
 import emailjs from "@emailjs/browser";
 import {
   EMAILJS_PUBLIC_KEY,
@@ -40,6 +40,13 @@ const schema = z.object({
 type FormData = z.infer<typeof schema>;
 
 export default function ContactForm({ compact = false }: { compact?: boolean }) {
+  /* The form renders twice on some pages (inline and in the footer CTA), so ids
+     have to be unique per instance or the labels would point at the wrong
+     inputs — `useId` is what makes htmlFor safe here. */
+  const fieldId = useId();
+  const id = (name: string) => `${fieldId}-${name}`;
+  const errorId = (name: string) => `${fieldId}-${name}-error`;
+
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const {
@@ -100,7 +107,9 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
 
   if (status === "success") {
     return (
-      <div className="max-w-md py-8">
+      // The form is replaced rather than added to, so without a live region a
+      // screen reader gets no announcement that anything happened.
+      <div className="max-w-md py-8" role="status" aria-live="polite">
         <h3 className="mb-2 text-2xl font-medium">Thank you</h3>
         <p className="text-text-muted">
           Your form was submitted successfully. We will get back to you as soon
@@ -129,50 +138,88 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
           />
         </div>
 
+        {/* Labels are visually hidden, not absent. The design carries the field
+            names in placeholders, but a placeholder is not an accessible name
+            and it disappears the moment someone starts typing — so a screen
+            reader user filling this in had nothing to go on, and neither did
+            anyone who looked away mid-answer. */}
         <div>
+          <label htmlFor={id("yourname")} className="sr-only">
+            Name
+          </label>
           <input
             {...register("yourname")}
+            id={id("yourname")}
             type="text"
             placeholder="Name"
             maxLength={256}
+            autoComplete="name"
+            aria-required="true"
+            aria-invalid={errors.yourname ? true : undefined}
+            aria-describedby={errors.yourname ? errorId("yourname") : undefined}
             className={inputClass}
           />
           {errors.yourname && (
-            <p className="mt-1 text-xs text-[#ff7171]">{errors.yourname.message}</p>
+            <p id={errorId("yourname")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+              {errors.yourname.message}
+            </p>
           )}
         </div>
 
         <div>
+          <label htmlFor={id("youremail")} className="sr-only">
+            Email
+          </label>
           <input
             {...register("youremail")}
+            id={id("youremail")}
             type="email"
             placeholder="Email"
             maxLength={256}
+            autoComplete="email"
+            aria-required="true"
+            aria-invalid={errors.youremail ? true : undefined}
+            aria-describedby={errors.youremail ? errorId("youremail") : undefined}
             className={inputClass}
           />
           {errors.youremail && (
-            <p className="mt-1 text-xs text-[#ff7171]">{errors.youremail.message}</p>
+            <p id={errorId("youremail")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+              {errors.youremail.message}
+            </p>
           )}
         </div>
 
         <div>
+          <label htmlFor={id("field")} className="sr-only">
+            Message
+          </label>
           <textarea
             {...register("field")}
+            id={id("field")}
             placeholder="Message"
             rows={compact ? 3 : 4}
             maxLength={5000}
+            aria-required="true"
+            aria-invalid={errors.field ? true : undefined}
+            aria-describedby={errors.field ? errorId("field") : undefined}
             className={`${inputClass} resize-none`}
           />
           {errors.field && (
-            <p className="mt-1 text-xs text-[#ff7171]">{errors.field.message}</p>
+            <p id={errorId("field")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+              {errors.field.message}
+            </p>
           )}
         </div>
 
         <div>
-          <label className="flex items-start gap-3 text-sm">
+          <label htmlFor={id("checkbox")} className="flex items-start gap-3 text-sm">
             <input
               {...register("checkbox")}
+              id={id("checkbox")}
               type="checkbox"
+              aria-required="true"
+              aria-invalid={errors.checkbox ? true : undefined}
+              aria-describedby={errors.checkbox ? errorId("checkbox") : undefined}
               className="mt-1 h-4 w-4 shrink-0 accent-current"
             />
             <span>
@@ -183,12 +230,14 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
             </span>
           </label>
           {errors.checkbox && (
-            <p className="mt-1 text-xs text-[#ff7171]">{errors.checkbox.message}</p>
+            <p id={errorId("checkbox")} role="alert" className="mt-1 text-xs text-[#ff7171]">
+              {errors.checkbox.message}
+            </p>
           )}
         </div>
 
         {status === "error" && (
-          <p className="text-sm text-[#ff7171]">
+          <p role="alert" className="text-sm text-[#ff7171]">
             {errorMessage ?? "Something went wrong while submitting the form."}
           </p>
         )}
@@ -196,6 +245,7 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
         <button
           type="submit"
           disabled={isSubmitting}
+          aria-busy={isSubmitting}
           className="group relative mt-2 inline-block overflow-hidden bg-current px-10 py-4 text-sm font-medium tracking-wide text-bg transition-opacity disabled:opacity-60"
         >
           {isSubmitting ? "Please wait..." : "Send Message"}
