@@ -3,7 +3,11 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import { getPublishedPageByPath } from "@/lib/pages";
-import { renderArticleHtml, renderArticleMarkdown } from "@/lib/markdown";
+import {
+  excerptFromMarkdown,
+  renderArticleHtml,
+  renderArticleMarkdown,
+} from "@/lib/markdown";
 
 // Articles published after the last deploy still resolve — no rebuild needed.
 export const dynamic = "force-dynamic";
@@ -24,12 +28,22 @@ export async function generateMetadata(
      at a 404. */
   const canonicalPath = page.path ?? path;
 
+  /* This was `page.target_keyword`, which put a bare search phrase where the
+     summary goes — on the search result and on every shared link. The pipeline
+     has no description column yet, so until it does we take the article's own
+     opening lines, which is what a description is meant to be. */
+  const description =
+    page.meta_description?.trim() ||
+    (page.body_markdown ? excerptFromMarkdown(page.body_markdown) : null) ||
+    undefined;
+
   return {
     title: `${title} | Exchange Four Agency`,
-    description: page.target_keyword ?? undefined,
+    description,
     alternates: { canonical: canonicalPath },
     openGraph: {
       title,
+      description,
       type: "article",
       url: canonicalPath,
       images: page.featured_image_url ? [page.featured_image_url] : undefined,

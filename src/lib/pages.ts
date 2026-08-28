@@ -24,6 +24,13 @@ export type PageRow = {
   body_html: string | null;
   body_markdown: string | null;
   target_keyword: string | null;
+  /**
+   * Not yet a column on `pages` — declared optional so it flows through the
+   * moment the content pipeline adds it, with no code change here. Until then
+   * the article route derives a description from the body. A target keyword is
+   * a search phrase, not a summary, and must never be used for this.
+   */
+  meta_description?: string | null;
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;
