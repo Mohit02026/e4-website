@@ -1,0 +1,128 @@
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { captureEnquiry, getGhlConfig } from "@/lib/ghl";
+
+/**
+ * Durable capture for contact-form enquiries.
+ *
+ * This exists because the form previously had no server side at all: validation
+ * was advisory, the rate limit lived in the visitor's own browser, and the
+ * enquiry was only ever an email. An email that bounces or lands in spam is a
+ * lead nobody can recover. The record is written here first; the notification is
+ * a second, separate delivery.
+ */
+export const dynamic = "force-dynamic";
+
+/* Mirrors the client schema. Not duplication for its own sake — the client
+   schema is a courtesy to the person typing, and anything that reaches this
+   route may not have come from that form at all. */
+const schema = z.object({
+  name: z.string().trim().min(1).max(256),
+  email: z.string().trim().email().max(256),
+  message: z.string().trim().min(1).max(5000),
+  consent: z.literal(true),
+  /* Honeypot: present in the markup, hidden from people, must arrive empty.
+     Bounded but NOT required-empty here on purpose — rejecting it in the schema
+     would answer a bot with 400, telling it the submission was refused and
+     which shape to try next. It is checked below instead, and answered 200. */
+  company: z.string().max(256).optional(),
+  attribution: z
+    .object({
+      utmSource: z.string().max(255).optional(),
+      utmMedium: z.string().max(255).optional(),
+      utmCampaign: z.string().max(255).optional(),
+      landingPage: z.string().max(255).optional(),
+      referrer: z.string().max(255).optional(),
+      capturedAt: z.string().max(64),
+    })
+    .nullish(),
+});
+
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+
+/* In-process, so it resets on redeploy and is per-instance. That is a real
+   limit worth naming: it raises the cost of abuse rather than removing it, and
+   it only holds while the app runs as a single instance. A shared store is the
+   upgrade path if this ever scales out. */
+const hits = new Map<string, number[]>();
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+
+  if (recent.length >= MAX_PER_WINDOW) {
+    hits.set(ip, recent);
+    return true;
+  }
+
+  recent.push(now);
+  hits.set(ip, recent);
+
+  // Cheap sweep so the map cannot grow without bound.
+  if (hits.size > 5_000) {
+    for (const [key, times] of hits) {
+      if (times.every((t) => now - t >= WINDOW_MS)) hits.delete(key);
+    }
+  }
+  return false;
+}
+
+function clientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  return forwarded?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "unknown";
+}
+
+export async function POST(request: Request) {
+  let payload: unknown;
+  try {
+    payload = await request.json();
+  } catch {
+    return NextResponse.json({ ok: false, error: "Malformed request." }, { status: 400 });
+  }
+
+  const parsed = schema.safeParse(payload);
+  if (!parsed.success) {
+    return NextResponse.json({ ok: false, error: "Invalid submission." }, { status: 400 });
+  }
+
+  // A filled honeypot is a bot. Answer 200 so it learns nothing from the reply.
+  if (parsed.data.company) {
+    return NextResponse.json({ ok: true, captured: false });
+  }
+
+  /* Rate limit after validation, on purpose: bots and typos would otherwise
+     burn through a real visitor's allowance from a shared office IP. */
+  if (rateLimited(clientIp(request))) {
+    return NextResponse.json(
+      { ok: false, error: "Too many submissions. Please try again shortly." },
+      { status: 429 },
+    );
+  }
+
+  const config = getGhlConfig();
+  if (!config) {
+    // Not configured is not a failure of the visitor's request — the email
+    // notification still carries the enquiry.
+    console.warn("Contact route: GHL is not configured; enquiry not recorded in the CRM.");
+    return NextResponse.json({ ok: true, captured: false });
+  }
+
+  try {
+    const result = await captureEnquiry(config, {
+      name: parsed.data.name,
+      email: parsed.data.email,
+      message: parsed.data.message,
+      attribution: parsed.data.attribution ?? null,
+    });
+    return NextResponse.json({ ok: true, captured: true, ...result });
+  } catch (error) {
+    /* Logged in full, reported vaguely: the GHL response can name the location
+       and the integration. The caller then falls back to the email path. */
+    console.error("Contact route: GHL capture failed", error);
+    return NextResponse.json(
+      { ok: false, captured: false, error: "Could not record the enquiry." },
+      { status: 502 },
+    );
+  }
+}

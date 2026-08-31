@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import emailjs from "@emailjs/browser";
 import {
   EMAILJS_PUBLIC_KEY,
@@ -11,6 +11,8 @@ import {
   EMAILJS_TEMPLATE_ID,
   isEmailJsConfigured,
 } from "@/lib/emailjs";
+import { captureFirstTouch, readAttribution } from "@/lib/attribution";
+import FormField from "@/components/FormField";
 
 /**
  * Field names are `yourname` / `youremail` / `field` / `checkbox` to match the
@@ -49,6 +51,14 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
 
   const [status, setStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  /* Records where this visit came from if nothing is stored yet. It belongs on
+     every page really — this only covers people who reach a form — but the form
+     is where it is actually used, and a visitor who never sees one has nothing
+     to attribute. */
+  useEffect(() => {
+    captureFirstTouch();
+  }, []);
   const {
     register,
     handleSubmit,
@@ -58,10 +68,47 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
     resolver: zodResolver(schema),
   });
 
+  /**
+   * Writes the enquiry to our server first, which records it in the CRM.
+   *
+   * Returns whether it succeeded rather than throwing: this is the durable half
+   * of the submission, but a failure here must not stop the notification going
+   * out. Losing the CRM record is bad; losing the enquiry entirely is worse.
+   */
+  async function record(data: FormData): Promise<boolean> {
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: data.yourname,
+          email: data.youremail,
+          message: data.field,
+          consent: true,
+          attribution: readAttribution(),
+        }),
+      });
+      if (!res.ok) console.error("Contact capture failed:", res.status);
+      return res.ok;
+    } catch (error) {
+      console.error("Contact capture error:", error);
+      return false;
+    }
+  }
+
   async function onSubmit(data: FormData) {
     setErrorMessage(null);
 
+    const recorded = await record(data);
+
     if (!isEmailJsConfigured()) {
+      /* No notifier configured. If the enquiry is in the CRM it is not lost, so
+         say so rather than telling someone their message vanished. */
+      if (recorded) {
+        setStatus("success");
+        reset();
+        return;
+      }
       setErrorMessage("The form is not configured. Please email us directly.");
       setStatus("error");
       return;
@@ -98,6 +145,16 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
       // generic line — it can echo account detail — but keep the real reason in
       // the console for debugging.
       console.error("EmailJS error:", error);
+
+      /* The notification failed, but if the enquiry reached the CRM a human
+         will still see it. Only both paths failing is a real failure, and only
+         then is it honest to ask someone to try again. */
+      if (recorded) {
+        setStatus("success");
+        reset();
+        return;
+      }
+
       setErrorMessage(
         "Could not send your message. Please try again or email us directly.",
       );
@@ -138,78 +195,42 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
           />
         </div>
 
-        {/* Labels are visually hidden, not absent. The design carries the field
-            names in placeholders, but a placeholder is not an accessible name
-            and it disappears the moment someone starts typing — so a screen
-            reader user filling this in had nothing to go on, and neither did
-            anyone who looked away mid-answer. */}
-        <div>
-          <label htmlFor={id("yourname")} className="sr-only">
-            Name
-          </label>
-          <input
-            {...register("yourname")}
-            id={id("yourname")}
-            type="text"
-            placeholder="Name"
-            maxLength={256}
-            autoComplete="name"
-            aria-required="true"
-            aria-invalid={errors.yourname ? true : undefined}
-            aria-describedby={errors.yourname ? errorId("yourname") : undefined}
-            className={inputClass}
-          />
-          {errors.yourname && (
-            <p id={errorId("yourname")} role="alert" className="mt-1 text-xs text-error">
-              {errors.yourname.message}
-            </p>
-          )}
-        </div>
+        <FormField
+          label="Name"
+          id={id("yourname")}
+          errorId={errorId("yourname")}
+          error={errors.yourname?.message}
+          registration={register("yourname")}
+          className={inputClass}
+          placeholder="Name"
+          maxLength={256}
+          autoComplete="name"
+        />
 
-        <div>
-          <label htmlFor={id("youremail")} className="sr-only">
-            Email
-          </label>
-          <input
-            {...register("youremail")}
-            id={id("youremail")}
-            type="email"
-            placeholder="Email"
-            maxLength={256}
-            autoComplete="email"
-            aria-required="true"
-            aria-invalid={errors.youremail ? true : undefined}
-            aria-describedby={errors.youremail ? errorId("youremail") : undefined}
-            className={inputClass}
-          />
-          {errors.youremail && (
-            <p id={errorId("youremail")} role="alert" className="mt-1 text-xs text-error">
-              {errors.youremail.message}
-            </p>
-          )}
-        </div>
+        <FormField
+          label="Email"
+          id={id("youremail")}
+          errorId={errorId("youremail")}
+          error={errors.youremail?.message}
+          registration={register("youremail")}
+          className={inputClass}
+          placeholder="Email"
+          maxLength={256}
+          type="email"
+          autoComplete="email"
+        />
 
-        <div>
-          <label htmlFor={id("field")} className="sr-only">
-            Message
-          </label>
-          <textarea
-            {...register("field")}
-            id={id("field")}
-            placeholder="Message"
-            rows={compact ? 3 : 4}
-            maxLength={5000}
-            aria-required="true"
-            aria-invalid={errors.field ? true : undefined}
-            aria-describedby={errors.field ? errorId("field") : undefined}
-            className={`${inputClass} resize-none`}
-          />
-          {errors.field && (
-            <p id={errorId("field")} role="alert" className="mt-1 text-xs text-error">
-              {errors.field.message}
-            </p>
-          )}
-        </div>
+        <FormField
+          label="Message"
+          id={id("field")}
+          errorId={errorId("field")}
+          error={errors.field?.message}
+          registration={register("field")}
+          className={inputClass}
+          placeholder="Message"
+          maxLength={5000}
+          rows={compact ? 3 : 4}
+        />
 
         <div>
           <label htmlFor={id("checkbox")} className="flex items-start gap-3 text-sm">
