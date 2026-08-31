@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { captureEnquiry, getGhlConfig } from "@/lib/ghl";
+import { getMailConfig, sendEnquiryNotification } from "@/lib/mailer";
 
 /**
  * Durable capture for contact-form enquiries.
@@ -100,29 +101,56 @@ export async function POST(request: Request) {
     );
   }
 
-  const config = getGhlConfig();
-  if (!config) {
-    // Not configured is not a failure of the visitor's request — the email
-    // notification still carries the enquiry.
-    console.warn("Contact route: GHL is not configured; enquiry not recorded in the CRM.");
-    return NextResponse.json({ ok: true, captured: false });
-  }
+  const enquiry = {
+    name: parsed.data.name,
+    email: parsed.data.email,
+    message: parsed.data.message,
+    attribution: parsed.data.attribution ?? null,
+  };
 
-  try {
-    const result = await captureEnquiry(config, {
-      name: parsed.data.name,
-      email: parsed.data.email,
-      message: parsed.data.message,
-      attribution: parsed.data.attribution ?? null,
-    });
-    return NextResponse.json({ ok: true, captured: true, ...result });
-  } catch (error) {
-    /* Logged in full, reported vaguely: the GHL response can name the location
-       and the integration. The caller then falls back to the email path. */
-    console.error("Contact route: GHL capture failed", error);
+  /* Both paths are attempted independently and neither short-circuits the
+     other. Recording the lead and telling someone about it are different jobs
+     with different failure modes: the CRM being down should not swallow the
+     alert, and a mail server refusing should not lose the record. */
+  const ghlConfig = getGhlConfig();
+  const mailConfig = getMailConfig();
+
+  if (!ghlConfig) console.warn("Contact route: GHL not configured; nothing recorded in the CRM.");
+  if (!mailConfig) console.warn("Contact route: SMTP not configured; no notification sent.");
+
+  const [recorded, notified] = await Promise.all([
+    ghlConfig
+      ? captureEnquiry(ghlConfig, enquiry).then(
+          () => true,
+          (error) => {
+            // Logged in full, reported vaguely — a GHL error can name the
+            // location and the integration.
+            console.error("Contact route: GHL capture failed", error);
+            return false;
+          },
+        )
+      : Promise.resolve(false),
+    mailConfig
+      ? sendEnquiryNotification(mailConfig, enquiry).then(
+          () => true,
+          (error) => {
+            console.error("Contact route: SMTP notification failed", error);
+            return false;
+          },
+        )
+      : Promise.resolve(false),
+  ]);
+
+  /* Only losing both is a failure worth telling the visitor about. If either
+     landed, a human can act on the enquiry, and asking someone to submit again
+     would be inaccurate — the browser still has its own EmailJS send after this
+     anyway, which is a third chance we do not get to observe from here. */
+  if (!recorded && !notified) {
     return NextResponse.json(
-      { ok: false, captured: false, error: "Could not record the enquiry." },
+      { ok: false, recorded, notified, error: "Could not record the enquiry." },
       { status: 502 },
     );
   }
+
+  return NextResponse.json({ ok: true, recorded, notified });
 }
