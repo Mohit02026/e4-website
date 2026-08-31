@@ -29,8 +29,13 @@ export function getMailConfig(): MailConfig | null {
   const host = process.env.SMTP_HOST;
   const port = Number(process.env.SMTP_PORT);
   const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASS;
   const to = process.env.CONTACT_NOTIFY_TO;
+
+  /* Google displays app passwords in four groups of four, and they get pasted
+     that way. The spaces are presentation, not part of the secret — SMTP auth
+     fails with them left in, and the error ("Username and Password not
+     accepted") points at the wrong problem entirely. */
+  const pass = process.env.SMTP_PASS?.replace(/\s+/g, "");
 
   if (!host || !user || !pass || !to || !Number.isFinite(port)) return null;
   return { host, port, user, pass, to };
