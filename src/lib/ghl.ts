@@ -133,6 +133,31 @@ async function upsertContact(config: Config, enquiry: Enquiry): Promise<string> 
 }
 
 /**
+ * Contacts we created a card for moments ago.
+ *
+ * GHL's opportunity search is eventually consistent: a card created two seconds
+ * earlier is not findable yet, which was measured — a double submit produced two
+ * cards 2.3s apart even though the search query itself was correct. Since a
+ * double-click is the likeliest way anyone submits twice, the search alone
+ * guards the wrong end of the problem. This covers the gap until the index
+ * catches up; the search covers everything older.
+ *
+ * In-process, so it resets on redeploy and is per-instance — the same limitation
+ * as the route's rate limiter, and acceptable for the same reason: worst case we
+ * fall back to the search, which is correct once the index settles.
+ */
+const recentlyCarded = new Map<string, number>();
+const RECENT_WINDOW_MS = 10 * 60 * 1000;
+
+function seenRecently(contactId: string): boolean {
+  const now = Date.now();
+  for (const [id, at] of recentlyCarded) {
+    if (now - at >= RECENT_WINDOW_MS) recentlyCarded.delete(id);
+  }
+  return recentlyCarded.has(contactId);
+}
+
+/**
  * Whether this person already has a live card on this board.
  *
  * Without this, someone who fills the form twice gets two cards and two people
@@ -204,8 +229,11 @@ export async function captureEnquiry(
 ): Promise<CaptureResult> {
   const contactId = await upsertContact(config, enquiry);
 
-  const repeat = await hasOpenOpportunity(config, contactId);
-  if (!repeat) await createOpportunity(config, contactId, enquiry.name);
+  const repeat = seenRecently(contactId) || (await hasOpenOpportunity(config, contactId));
+  if (!repeat) {
+    await createOpportunity(config, contactId, enquiry.name);
+    recentlyCarded.set(contactId, Date.now());
+  }
 
   // The note is the least important write, so its failure must not discard a
   // lead that is already safely in the CRM.
