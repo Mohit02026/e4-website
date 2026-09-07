@@ -9,6 +9,9 @@ const NAV_LINKS = [
   { href: "/", label: "Home" },
   { href: "/about", label: "About us" },
   { href: "/services", label: "Services" },
+  // Sits here to match the reference, which places Case studies between
+  // Services and Contact.
+  { href: "/case-studies", label: "Case studies" },
   // Not in the reference site's nav — added so the new content section is
   // reachable at all. Remove this line if you want strict nav parity.
   { href: "/blog", label: "Insights" },

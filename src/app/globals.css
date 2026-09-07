@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "./circle.css";
 @import "./prose.css";
+@import "./cases.css";
 
 :root {
   --color-bg: #f0e7e9;

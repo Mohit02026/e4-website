@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 import { listPublishedPages, normalisePath, type PageRow } from "@/lib/pages";
+import { CASE_STUDIES } from "@/content/case-studies";
 
 // Newly published articles appear in the sitemap without a redeploy.
 export const dynamic = "force-dynamic";
@@ -11,6 +12,7 @@ const STATIC_ROUTES = [
   "/services",
   "/contact",
   "/blog",
+  "/case-studies",
   "/legals/terms-and-conditions",
   "/legals/privacy-policy",
   "/legals/cookie-policy",
@@ -67,5 +69,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: path === "" ? 1 : path.startsWith("/legals/") ? 0.3 : 0.7,
   }));
 
-  return [...staticEntries, ...articleEntries];
+  /* No `lastModified` for the same reason as the static pages: these change
+     only when the repo does, and we do not track per-study edit dates. */
+  const caseStudyEntries: MetadataRoute.Sitemap = CASE_STUDIES.map((study) => ({
+    url: `${SITE_URL}/case-studies/${study.slug}`,
+    changeFrequency: "yearly" as const,
+    priority: 0.6,
+  }));
+
+  return [...staticEntries, ...caseStudyEntries, ...articleEntries];
 }

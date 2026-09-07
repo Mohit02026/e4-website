@@ -1,0 +1,65 @@
+/* ==========================================================================
+   Case studies — the industry marquee on /case-studies.
+
+   CSS-only on purpose. The homepage already runs 197 GSAP tweens across 11
+   ScrollTriggers, and a decorative ticker does not need to join that: no JS
+   means nothing to tear down on a route change, which is the exact class of
+   problem that caused the navigation crash.
+   ========================================================================== */
+
+.marquee {
+  /* The track is wider than the viewport by design; clip it here rather than
+     letting it reach `body`, which is overflow-x: clip site-wide. */
+  overflow: hidden;
+}
+
+.marquee_track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 60s linear infinite;
+}
+
+.marquee_group {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.marquee_item {
+  padding: 0 1.75rem;
+  font-size: 0.8125rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-text-muted);
+}
+
+/* The dot between items — a border would sit at the edge of the padding box
+   and read as a divider between groups rather than between words. */
+.marquee_item::after {
+  content: "·";
+  margin-left: 1.75rem;
+  color: var(--color-line);
+}
+
+/* Two identical groups scrolled by exactly half the track gives a seamless
+   loop; translating by a fixed pixel amount would jump on a different count. */
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee_track {
+    animation: none;
+  }
+  /* Stopped mid-loop the second copy is dead weight, and the first would sit
+     flush to the edge — so scroll it by hand instead of animating. */
+  .marquee {
+    overflow-x: auto;
+  }
+}
