@@ -27,6 +27,13 @@ export type CaseStudy = {
   client: string;
   /** Null for the YouTube campaigns, which the deck lists without a website. */
   domain: string | null;
+  /**
+   * The client's site no longer exists, so the domain is shown as plain text
+   * rather than linked. Checked 2026-09-07: three of these have no DNS record
+   * at all and one answers 410 Gone. Linking a prospect to a dead page from a
+   * credibility section does more harm than omitting the link.
+   */
+  domainInactive?: true;
   headline: string;
   intro: string;
   industry: string;
@@ -49,6 +56,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     order: 1,
     client: "Frontline Guttering",
     domain: "frontlineguttering.com.au",
+    // no DNS record as of 2026-09-07.
+    domainInactive: true,
     headline: "Brand New. Profitable From Day One.",
     intro: "A brand-new gutter cleaning business servicing New South Wales. They needed a professional web presence built fast — with zero existing brand equity.",
     industry: "Home Services",
@@ -111,6 +120,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     order: 3,
     client: "Life with Paint",
     domain: "lifewithpaint.com.au",
+    // no DNS record as of 2026-09-07.
+    domainInactive: true,
     headline: "Australia's Most Popular Painting Experience — Built to Convert.",
     intro: "Life with Paint is Australia's leading group painting experience brand. They needed a Shopify store that matched their premium positioning and included a class booking system.",
     industry: "Ecommerce / Experiences",
@@ -237,6 +248,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     order: 7,
     client: "Jordan Samuel",
     domain: "jordansamuel.com",
+    // 410 Gone as of 2026-09-07.
+    domainInactive: true,
     headline: "675% ROAS. 344% Organic Traffic Growth.",
     intro: "Jordan Samuel is a premium skincare brand with a growing direct-to-consumer channel. Exchange Four managed Google Ads and SEO over a 9-month engagement.",
     industry: "Beauty & Skincare",
@@ -516,6 +529,8 @@ export const CASE_STUDIES: CaseStudy[] = [
     order: 16,
     client: "WineBeerCoolerDirect",
     domain: "winebeercoolerdirect.com",
+    // no DNS record as of 2026-09-07.
+    domainInactive: true,
     headline: "222% Revenue Growth. Rebuilt From $0 in One Month.",
     intro: "WineBeerCoolerDirect sells premium wine and beer refrigerators online via Shopify. Sales had completely stalled. Exchange Four diagnosed the root cause and rebuilt everything.",
     industry: "Ecommerce / Appliances",

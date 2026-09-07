@@ -73,16 +73,23 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
             <p className="mt-5 max-w-[40rem] font-[family-name:var(--font-heading)] text-[1.5rem] leading-[1.2] font-medium md:text-[1.75rem]">
               {study.headline}
             </p>
-            {study.domain && (
-              <a
-                href={`https://${study.domain}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-block text-[0.875rem] text-text-muted underline underline-offset-4 transition-opacity hover:opacity-70"
-              >
-                {study.domain}
-              </a>
-            )}
+            {/* Not linked when the client's site is gone — four of these have
+                no DNS record or answer 410, and a dead link from a credibility
+                page costs more than the missing link does. The domain still
+                shows, because it records who the work was for. */}
+            {study.domain &&
+              (study.domainInactive ? (
+                <p className="mt-5 text-[0.875rem] text-text-muted">{study.domain}</p>
+              ) : (
+                <a
+                  href={`https://${study.domain}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-5 inline-block text-[0.875rem] text-text-muted underline underline-offset-4 transition-opacity hover:opacity-70"
+                >
+                  {study.domain}
+                </a>
+              ))}
           </header>
 
           {study.image && (

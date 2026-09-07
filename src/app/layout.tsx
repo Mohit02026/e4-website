@@ -34,6 +34,29 @@ export const metadata: Metadata = {
   icons: {
     icon: "/favicon.png",
   },
+  /* Defaults so every page produces a share card. Without these the site had
+     no Open Graph tags at all outside /blog and /case-studies — pasting
+     exchangefour.com into LinkedIn, WhatsApp or Slack rendered a bare link with
+     no title or description. Inner pages override title and description with
+     their own; this fills in the rest.
+
+     Still missing an image: `openGraph.images` needs a real 1200×630 asset,
+     which is a design job, not a code one. Until it exists, cards show text
+     only — better than nothing at all, but not finished. */
+  openGraph: {
+    type: "website",
+    siteName: "Exchange Four Agency",
+    url: SITE_URL,
+    title: "Exchange Four Agency",
+    description:
+      "Your on-demand revenue engine. Proven strategy, AI intelligence, and accountable execution.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Exchange Four Agency",
+    description:
+      "Your on-demand revenue engine. Proven strategy, AI intelligence, and accountable execution.",
+  },
   // Opt-in indexing. Preview deployments stay noindex so they can never compete
   // with (or be mistaken for) the live domain; the production deployment sets
   // ALLOW_INDEXING=true. See src/lib/site.ts for why the default is the safe one.
