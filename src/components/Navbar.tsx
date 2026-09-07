@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -17,8 +16,7 @@ const NAV_LINKS = [
   { href: "/blog", label: "Insights" },
 ];
 
-/** Length of the panel fade. Shared by the animation and the visibility delay. */
-const MENU_FADE_MS = 300;
+const MENU_LINKS = [...NAV_LINKS, { href: "/contact", label: "Contact us" }];
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -123,57 +121,56 @@ export default function Navbar() {
         <div className="nav_title_heading" />
       </div>
 
-      <AnimatePresence>
-        {open && (
-          // AnimatePresence documents a key on every child; a single
-          // conditional child usually works without one, but it costs nothing
-          // to say which child this is.
-          <motion.div
-            key="menu"
-            ref={panelRef}
-            id={menuId}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Site menu"
-            initial={{ opacity: 0, y: -16 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -16 }}
-            transition={{ duration: MENU_FADE_MS / 1000, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-auto fixed inset-0 top-[65px] z-[110] flex flex-col justify-between bg-bg-dark px-8 py-12 text-text-on-dark"
-          >
-            <nav aria-label="Primary" className="flex flex-col gap-6">
-              {[...NAV_LINKS, { href: "/contact", label: "Contact us" }].map(
-                (link, i) => (
-                  <motion.div
-                    key={link.href}
-                    initial={{ opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 * i, duration: 0.4 }}
-                  >
-                    <Link
-                      href={link.href}
-                      onClick={() => setOpen(false)}
-                      className={`text-4xl font-medium transition-colors ${
-                        pathname === link.href
-                          ? "text-white"
-                          : "text-text-muted-on-dark hover:text-white"
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  </motion.div>
-                )
-              )}
-            </nav>
-            <a
-              href="mailto:info@exchangefour.com"
-              className="text-sm text-text-muted-on-dark"
+      {/* Always in the DOM, hidden by CSS — which is what the reference does,
+          and the reason matters: mounted only when open, these links appear in
+          no server HTML at all, so a crawler never sees that the site has an
+          About, Services or Case studies page. The sitemap still gets them
+          indexed, but nothing on any page points at them.
+
+          Animated with CSS rather than framer-motion so the panel cannot get
+          stuck mid-transition if requestAnimationFrame is throttled, and so
+          there is nothing to unmount on a route change — the exact shape of
+          problem behind the earlier navigation crash. `visibility` is what
+          hides it, delayed by the fade length so the exit is not cut off. */}
+      <div
+        ref={panelRef}
+        id={menuId}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        aria-hidden={!open}
+        inert={!open}
+        className={`menu_panel${open ? " is-open" : ""} fixed inset-0 top-[65px] z-[110] flex flex-col justify-between bg-bg-dark px-8 py-12 text-text-on-dark`}
+      >
+        <nav aria-label="Primary" className="flex flex-col gap-6">
+          {MENU_LINKS.map((link, i) => (
+            <div
+              key={link.href}
+              className="menu_link_wrapper"
+              style={{ "--menu-index": i } as React.CSSProperties}
             >
-              info@exchangefour.com
-            </a>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <Link
+                href={link.href}
+                onClick={() => setOpen(false)}
+                aria-current={pathname === link.href ? "page" : undefined}
+                className={`text-4xl font-medium transition-colors ${
+                  pathname === link.href
+                    ? "text-white"
+                    : "text-text-muted-on-dark hover:text-white"
+                }`}
+              >
+                {link.label}
+              </Link>
+            </div>
+          ))}
+        </nav>
+        <a
+          href="mailto:info@exchangefour.com"
+          className="text-sm text-text-muted-on-dark"
+        >
+          info@exchangefour.com
+        </a>
+      </div>
     </header>
   );
 }
