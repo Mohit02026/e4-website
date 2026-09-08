@@ -14,8 +14,8 @@
  * Three studies carry known errors in the source decks — ChurchBanners.com,
  * PayTM and WineBeerCoolerDirect. Where a deck contradicts itself the figure
  * tiles were taken as authoritative, since they are per-page and were
- * internally consistent in 15 of 17 cases. Those three need sign-off before
- * this section is published.
+ * internally consistent in 15 of 17 cases. Those three are published as-is by
+ * decision, not oversight.
  */
 
 export type Metric = { value: string; label: string };
@@ -28,10 +28,10 @@ export type CaseStudy = {
   /** Null for the YouTube campaigns, which the deck lists without a website. */
   domain: string | null;
   /**
-   * The client's site no longer exists, so the domain is shown as plain text
-   * rather than linked. Checked 2026-09-07: three of these have no DNS record
-   * at all and one answers 410 Gone. Linking a prospect to a dead page from a
-   * credibility section does more harm than omitting the link.
+   * The client's site no longer exists, so the domain renders as plain text
+   * rather than a link. Checked 2026-09-07: three have no DNS record at all and
+   * one answers 410 Gone. Linking a prospect to a dead page from a credibility
+   * section costs more than the missing link does.
    */
   domainInactive?: true;
   headline: string;
@@ -582,8 +582,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     solution: [
       "B2B intent keyword strategy: targeting \"enterprise translation services\" tier",
       "Google Ads campaigns structured around buyer journey stages",
-      "SEO expansion: 16,000 new organic users in",
-      "months",
+      "SEO expansion: 16,000 new organic users in 6 months",
       "Landing pages optimized for enterprise decision-maker conversion",
     ],
     quote: { text: "Exchange Four generated more qualified B2B leads in 6 months than we had in the previous 2 years. The ROI on this engagement is extraordinary.", attribution: "Reliable Translations" },
