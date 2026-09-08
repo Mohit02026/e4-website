@@ -241,7 +241,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Conversion landing page optimization focused on skincare shoppers",
     ],
     quote: { text: "We doubled our ad spend and our ROAS went up. That's almost unheard of in this industry. Exchange Four's approach is unlike any agency we've worked with.", attribution: "Joanna Vargas Skincare" },
-    image: null,
+    image: "/case-studies/joanna-vargas.webp",
   },
   {
     slug: "jordan-samuel",
@@ -305,7 +305,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Negative keyword refinement to eliminate wasted spend",
     ],
     quote: { text: "$220,000 in 3 months from a $12,000 ad spend. Exchange Four delivered results we didn't think were achievable.", attribution: "ChurchBanners.com" },
-    image: null,
+    image: "/case-studies/churchbanners.webp",
   },
   {
     slug: "command-your-brand",
@@ -336,7 +336,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Landing page optimization for B2B service lead generation",
     ],
     quote: { text: "We went from 1 lead a week to 10-12 overnight. Exchange Four restructured everything and the results were immediate.", attribution: "Command Your Brand" },
-    image: null,
+    image: "/case-studies/command-your-brand.webp",
   },
   {
     slug: "paytm",
@@ -367,7 +367,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Engagement-first approach: comments, shares and reactions prioritized",
     ],
     quote: { text: "50 million organic views in 72 hours is extraordinary. Exchange Four's influencer network and execution were flawless.", attribution: "PayTM Marketing Team" },
-    image: null,
+    image: "/case-studies/paytm.webp",
   },
   {
     slug: "ability-school-nj",
@@ -429,7 +429,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Google Business Profile optimization for local map pack",
     ],
     quote: { text: "43 keywords on page 1 means 43 more ways patients can find us. The results have fundamentally changed how we get new patients.", attribution: "Alborzismiles Dental" },
-    image: null,
+    image: "/case-studies/alborzismiles.webp",
   },
   {
     slug: "juicedeals",
@@ -555,7 +555,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Website conversion optimization: improved UX and purchase flow",
     ],
     quote: { text: "Our sales had died completely. Exchange Four diagnosed the problem, fixed it, and generated $16,000 in our first month back. Remarkable.", attribution: "WineBeerCoolerDirect" },
-    image: null,
+    image: "/case-studies/winebeercoolerdirect.webp",
   },
   {
     slug: "reliable-translations",

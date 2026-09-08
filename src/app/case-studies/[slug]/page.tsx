@@ -124,12 +124,14 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
           {note?.about && (
             <Section title={`About ${study.client}`}>
               <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{note.about}</p>
-              <p className="mt-3 text-[0.8125rem] text-text-muted/70">
-                Source: {note.aboutSource.label}
-                {note.aboutSource.archivedYear
-                  ? ` (archived ${note.aboutSource.archivedYear})`
-                  : ""}
-              </p>
+              {note.aboutSource && (
+                <p className="mt-3 text-[0.8125rem] text-text-muted/70">
+                  Source: {note.aboutSource.label}
+                  {note.aboutSource.archivedYear
+                    ? ` (archived ${note.aboutSource.archivedYear})`
+                    : ""}
+                </p>
+              )}
             </Section>
           )}
 
@@ -182,16 +184,27 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
             </Section>
           )}
 
-          {/* How to read the headline figure, with the source visible. */}
+          {/* How to read the headline figure, with any benchmark cited. */}
           {note?.reading && (
             <Section title="Reading the numbers">
               <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{note.reading.text}</p>
-              <Link
-                href={note.reading.sourceUrl}
-                className="mt-3 inline-block text-[0.875rem] text-accent underline underline-offset-4 transition-opacity hover:opacity-70"
-              >
-                {note.reading.sourceLabel}
-              </Link>
+              {note.reading.links.length > 0 && (
+                <ul className="mt-4 space-y-2">
+                  {note.reading.links.map((link) => (
+                    <li key={link.url} className="text-[0.8125rem] text-text-muted">
+                      Source:{" "}
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer nofollow"
+                        className="text-accent underline underline-offset-4 transition-opacity hover:opacity-70"
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </Section>
           )}
 
