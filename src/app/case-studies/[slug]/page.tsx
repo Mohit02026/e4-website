@@ -6,6 +6,7 @@ import ContactCta from "@/components/ContactCta";
 import Footer from "@/components/Footer";
 import MetricGrid from "@/components/MetricGrid";
 import { CASE_STUDIES, getCaseStudy } from "@/content/case-studies";
+import { CLIENT_NOTES, DISCIPLINE_NOTES, disciplineFor } from "@/content/case-study-notes";
 
 /* Content ships with the build, so these prerender. Unlike /blog — which is
    force-dynamic because the SEO pipeline publishes into it without a deploy —
@@ -48,6 +49,10 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
   const { slug } = await params;
   const study = getCaseStudy(slug);
   if (!study) notFound();
+
+  const note = CLIENT_NOTES[study.slug];
+  const disciplineKey = disciplineFor(study.service);
+  const discipline = disciplineKey ? DISCIPLINE_NOTES[disciplineKey] : null;
 
   // Neighbours in deck order, wrapping round, so every study has two.
   const others = CASE_STUDIES.filter((c) => c.slug !== study.slug);
@@ -113,6 +118,21 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
             <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{study.intro}</p>
           </Section>
 
+          {/* The client in its own words. Attributed visibly, and dated when it
+              comes from an archived copy, because several of these businesses
+              no longer have a live site. */}
+          {note?.about && (
+            <Section title={`About ${study.client}`}>
+              <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{note.about}</p>
+              <p className="mt-3 text-[0.8125rem] text-text-muted/70">
+                Source: {note.aboutSource.label}
+                {note.aboutSource.archivedYear
+                  ? ` (archived ${note.aboutSource.archivedYear})`
+                  : ""}
+              </p>
+            </Section>
+          )}
+
           {study.challenge.length > 0 && (
             <Section title="The challenge">
               <ul className="space-y-3">
@@ -154,6 +174,27 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
             </Section>
           )}
 
+          {/* What the discipline involves. Written per discipline, not per
+              client, so the 23 pages are not near-copies of one another. */}
+          {discipline && (
+            <Section title={discipline.title}>
+              <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{discipline.text}</p>
+            </Section>
+          )}
+
+          {/* How to read the headline figure, with the source visible. */}
+          {note?.reading && (
+            <Section title="Reading the numbers">
+              <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{note.reading.text}</p>
+              <Link
+                href={note.reading.sourceUrl}
+                className="mt-3 inline-block text-[0.875rem] text-accent underline underline-offset-4 transition-opacity hover:opacity-70"
+              >
+                {note.reading.sourceLabel}
+              </Link>
+            </Section>
+          )}
+
           {study.extras?.map((extra) => (
             <Section key={extra.title} title={extra.title}>
               <ul className="space-y-3">
@@ -165,6 +206,23 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
               </ul>
             </Section>
           ))}
+
+          {note?.relatedReading?.length ? (
+            <Section title="Related reading">
+              <ul className="space-y-3">
+                {note.relatedReading.map((article) => (
+                  <li key={article.slug}>
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="text-[1.0625rem] leading-[1.4] underline underline-offset-4 transition-opacity hover:opacity-70"
+                    >
+                      {article.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          ) : null}
 
           <Section title="Campaign summary">
             <dl className="grid grid-cols-1 gap-x-10 gap-y-4 sm:grid-cols-2">

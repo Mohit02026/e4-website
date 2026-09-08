@@ -586,7 +586,7 @@ export const CASE_STUDIES: CaseStudy[] = [
       "Landing pages optimized for enterprise decision-maker conversion",
     ],
     quote: { text: "Exchange Four generated more qualified B2B leads in 6 months than we had in the previous 2 years. The ROI on this engagement is extraordinary.", attribution: "Reliable Translations" },
-    image: null,
+    image: "/case-studies/reliable-translations.webp",
   },
   {
     slug: "iskcon-desire-tree",
