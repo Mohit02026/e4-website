@@ -8,7 +8,7 @@ import { VALUE_PROPS, TESTIMONIALS_SERVICES } from "@/lib/content";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/services" },
-  title: "Exchangefour | Services",
+  title: "Services | Exchange Four Agency",
   description:
     "360° marketing coverage under one roof — strategy, execution, and optimization from one accountable growth team.",
 };

@@ -173,6 +173,142 @@ const ART = {
   },
 } as const;
 
+/**
+ * Search-result copy: what Google shows, which is a different job from what the
+ * page says.
+ *
+ * Written by hand rather than templated. A template cannot work here — the
+ * " | Exchange Four Agency" suffix costs 23 characters of a ~60 character
+ * budget, and "Punjabi Music Campaigns" is 23 on its own, so any formula that
+ * fits the short client names overflows on the long ones.
+ *
+ * Titles are kept under 60 characters and descriptions between 120 and 158,
+ * which is roughly where Google stops showing them. Neither is a ranking
+ * factor — this is about whether the result is legible and worth clicking.
+ *
+ * Descriptions used to be `study.intro`, the deck's own verbatim text, which is
+ * also rendered on the page under "Background". Reusing body copy as search
+ * copy is the same mistake as the old target-keyword-as-description: they are
+ * different audiences reading for different reasons.
+ */
+export const CASE_STUDY_META: Record<string, { title: string; description: string }> = {
+  "frontline-guttering": {
+    title: "Frontline Guttering: Site in 30 Days",
+    description:
+      "A new Sydney gutter cleaning business needed a website before it opened. Launched in 30 days, profitable in month one. See how it was built.",
+  },
+  "aop-consultancy": {
+    title: "AOP Consultancy: 2,110 Enquiries",
+    description:
+      "How a Delhi NCR HR consultancy reached 46,500 monthly organic visits and 2,110 phone enquiries in six months of SEO and content work.",
+  },
+  "life-with-paint": {
+    title: "Life with Paint: 3% Conversion Rate",
+    description:
+      "Australia's biggest paint-and-sip brand hit a 3% conversion rate on Shopify, against a 1.4% platform average. See the store build behind it.",
+  },
+  aquanutech: {
+    title: "Aquanutech: Ecommerce Turnaround",
+    description:
+      "Sales had fallen from $70K a month to almost nothing. See what the diagnosis actually found, and how the store recovered inside three months.",
+  },
+  "no-fear-speaking": {
+    title: "No Fear Speaking: Sales Funnel Build",
+    description:
+      "A bestselling public speaking book fronting a coaching practice. See the free-plus-shipping funnel and email automation built behind it.",
+  },
+  "joanna-vargas": {
+    title: "Joanna Vargas: 433% ROAS",
+    description:
+      "A luxury skincare brand ranking beside Sephora and Estée Lauder on page one, at 433% return on ad spend. See the paid and organic approach.",
+  },
+  "jordan-samuel": {
+    title: "Jordan Samuel: 675% ROAS",
+    description:
+      "675% return on ad spend and 344% organic traffic growth for a premium skincare brand, across 35+ simultaneous campaigns. See the work.",
+  },
+  churchbanners: {
+    title: "ChurchBanners.com: 18× ROAS",
+    description:
+      "$220K in 90 days at 18× return on ad spend — four to five times the ecommerce benchmark. See the intent-led Google Ads structure behind it.",
+  },
+  "command-your-brand": {
+    title: "Command Your Brand: 10× Leads",
+    description:
+      "A podcast PR agency went from one or two qualified leads a week to ten. See what changed in the ad account and on the landing pages.",
+  },
+  paytm: {
+    title: "PayTM: 50M Views in 72 Hours",
+    description:
+      "50 million organic views in 72 hours for a PayTM commercial, with no paid spend at all. See the influencer seeding strategy behind it.",
+  },
+  "ability-school-nj": {
+    title: "Ability School NJ: 921% More Visible",
+    description:
+      "A private school in Englewood, NJ made itself 921% more visible to local parents searching online. See the local SEO work that did it.",
+  },
+  alborzismiles: {
+    title: "Alborzismiles: 43 Page-1 Keywords",
+    description:
+      "43 page-one keywords and 282% more page views for a two-location orthodontic practice in San Mateo. See the local SEO approach used.",
+  },
+  juicedeals: {
+    title: "Juicedeals.com: Organic Search Build",
+    description:
+      "A wholesale fruit and juice supplier built organic search from nothing. See why the headline percentage matters less than who it brought in.",
+  },
+  drjspages: {
+    title: "drjspages.com: 6,055 Subscribers",
+    description:
+      "A functional medicine practice grew traffic sharply and added 6,055 subscribers in six months. See the content-to-list-to-programme funnel.",
+  },
+  "eco-pro-plumbing": {
+    title: "Eco-Pro Plumbing: 248% More Users",
+    description:
+      "248% more new users for a family-owned 24/7 plumbing firm. See how structured service-area pages won the local map results that matter.",
+  },
+  winebeercoolerdirect: {
+    title: "WineBeerCoolerDirect: 222% Growth",
+    description:
+      "222% revenue growth in a single month for an appliance retailer, after a broken product feed was found and fixed. See the rebuild.",
+  },
+  "reliable-translations": {
+    title: "Reliable Translations: 672 B2B Leads",
+    description:
+      "672 qualified B2B leads and six figures in closed revenue for a translation firm. See the Google Ads and SEO work behind the pipeline.",
+  },
+  "iskcon-desire-tree": {
+    title: "ISKCON Desire Tree: 110M Views",
+    description:
+      "531,514 subscribers and 110 million views, with 43% arriving from YouTube's own recommendations. See how the channel was managed.",
+  },
+  "shayan-italia": {
+    title: "Shayan Italia: 100M in 30 Days",
+    description:
+      "100 million views in 30 days plus coverage in six national outlets. See how a national anthem rendition was seeded and then amplified.",
+  },
+  "eagle-music": {
+    title: "Eagle Music: 147K Subscribers",
+    description:
+      "Eagle Music grew from launch to 147,000 subscribers in under 14 months. See what actually drives subscriber growth on a new label channel.",
+  },
+  banggtown: {
+    title: "BANGGTOWN: 12.5M Views",
+    description:
+      "12.5 million views and 191,000 shares on a single music video, across India, Pakistan and Vietnam. See the promotion approach behind it.",
+  },
+  livpure: {
+    title: "Livpure: #CuttingPaani Campaign",
+    description:
+      "Livpure's #CuttingPaani campaign delivered 225,000+ views through video SEO and social seeding. See why reach, not orders, was the goal.",
+  },
+  "punjabi-music-trending": {
+    title: "Punjabi Music: #1 India Trending",
+    description:
+      "Multiple Punjabi tracks placed in YouTube India's Trending Top 5. See why trending placement is a velocity problem, not a views problem.",
+  },
+};
+
 export const CLIENT_NOTES: Record<string, ClientNote> = {
   "frontline-guttering": {
     about:

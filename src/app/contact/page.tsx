@@ -5,8 +5,9 @@ import ContactForm from "@/components/ContactForm";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
-  title: "Exchangefour | Contact",
-  description: "Fill the form below and we'll respond promptly.",
+  title: "Contact | Exchange Four Agency",
+  description:
+    "Tell us what you are trying to fix and we will come back with a straight answer. Talk to Exchange Four about strategy, paid ads, SEO and funnels.",
 };
 
 export default function ContactPage() {

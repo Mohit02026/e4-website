@@ -6,7 +6,7 @@ import { TEAM, PROCESS_STEPS, DIRECTION_TIMELINE, initials } from "@/lib/content
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
-  title: "Exchangefour | About",
+  title: "About | Exchange Four Agency",
   description:
     "Exchange Four brings strategic leadership, revenue intelligence, and operational discipline under one roof.",
 };

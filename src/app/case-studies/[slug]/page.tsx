@@ -6,7 +6,12 @@ import ContactCta from "@/components/ContactCta";
 import Footer from "@/components/Footer";
 import MetricGrid from "@/components/MetricGrid";
 import { CASE_STUDIES, getCaseStudy } from "@/content/case-studies";
-import { CLIENT_NOTES, DISCIPLINE_NOTES, disciplineFor } from "@/content/case-study-notes";
+import {
+  CASE_STUDY_META,
+  CLIENT_NOTES,
+  DISCIPLINE_NOTES,
+  disciplineFor,
+} from "@/content/case-study-notes";
 
 /* Content ships with the build, so these prerender. Unlike /blog — which is
    force-dynamic because the SEO pipeline publishes into it without a deploy —
@@ -22,13 +27,25 @@ export async function generateMetadata(
   const study = getCaseStudy(slug);
   if (!study) return { title: "Not found | Exchange Four Agency" };
 
+  /* Hand-written search copy where it exists, falling back to the derived form
+     so a new study is never left without a title. The fallback runs long on
+     purpose-built client names — see CASE_STUDY_META for why a template cannot
+     hold the length. */
+  const meta = CASE_STUDY_META[study.slug];
+  const title = meta
+    ? `${meta.title} | Exchange Four Agency`
+    : `${study.client} — ${study.service} | Exchange Four Agency`;
+  const description = meta?.description ?? study.intro;
+
   return {
-    title: `${study.client} — ${study.service} | Exchange Four Agency`,
-    description: study.intro,
+    title,
+    description,
     alternates: { canonical: `/case-studies/${study.slug}` },
     openGraph: {
+      /* Social cards are not truncated the way search results are, so these
+         keep the fuller headline rather than the clipped search title. */
       title: `${study.client} — ${study.headline}`,
-      description: study.intro,
+      description,
       type: "article",
       url: `/case-studies/${study.slug}`,
       images: study.image ? [study.image] : undefined,
