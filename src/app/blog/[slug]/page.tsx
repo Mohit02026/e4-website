@@ -22,6 +22,20 @@ export async function generateMetadata(
 
   const title = page.title ?? slug;
 
+  /* `meta_title` drives the <title> tag only — the <h1> below keeps reading
+     `title`, because the two have different jobs: a heading can run long, a
+     search result is cut off around 60 characters. Falls back to `title` so an
+     article without one (which is all of them until the column is backfilled)
+     never renders an empty <title>.
+
+     No " | Exchange Four Agency" suffix here, unlike every other route on the
+     site. That is the content pipeline's decision: appending 23 characters to a
+     60-character budget left too little for an article headline, and they own
+     this copy. It means the whole 60 belongs to whatever they write — and that
+     the length of a blog <title> is now entirely their side's to control, since
+     nothing here pads it. */
+  const metaTitle = page.meta_title?.trim() || title;
+
   /* Canonical comes from `path` (the authoritative column) plus metadataBase,
      never from the stored `url`. A host baked into stored data does not survive
      a domain change — that is what previously pointed every article's canonical
@@ -38,10 +52,12 @@ export async function generateMetadata(
     undefined;
 
   return {
-    title: `${title} | Exchange Four Agency`,
+    title: metaTitle,
     description,
     alternates: { canonical: canonicalPath },
     openGraph: {
+      /* Social cards are not truncated the way search results are, so these
+         keep the full editorial title rather than the shortened search one. */
       title,
       description,
       type: "article",

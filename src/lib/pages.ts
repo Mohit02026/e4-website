@@ -31,6 +31,17 @@ export type PageRow = {
    * a search phrase, not a summary, and must never be used for this.
    */
   meta_description?: string | null;
+  /**
+   * Search-result title, separate from `title` so the two can differ — a `<h1>`
+   * can run long, a `<title>` gets truncated around 60 characters. Also not yet
+   * a column on `pages`, so every article currently falls back to `title`.
+   *
+   * Deliberately absent from LIST_COLUMNS below: PostgREST errors on a column
+   * that does not exist, so naming it there would break the whole blog index
+   * until the pipeline adds it. `getPublishedPageByPath` selects `*`, which
+   * simply omits the key until then.
+   */
+  meta_title?: string | null;
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;
