@@ -2,14 +2,16 @@
 
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { getGsap } from "@/lib/gsap";
+import { getScrollDriver } from "@/lib/scrollDriver";
 
 type LenisWindow = Window & {
   __lenis?: { scrollTo: (target: number, opts?: { immediate?: boolean }) => void };
 };
 
 /**
- * Resets scroll and re-measures ScrollTrigger on every client-side navigation.
+ * Resets scroll on every client-side navigation, and asks the route's scroll
+ * driver to re-measure — ScrollTrigger where the route has timelines, nothing
+ * at all where it does not.
  *
  * Without this, navigating from a scrolled position left the next page blank.
  * SmoothScroll only resets on mount, `load` and `pageshow` — none of which fire
@@ -27,7 +29,11 @@ export default function RouteScrollReset() {
   const pathname = usePathname();
 
   useEffect(() => {
-    const { ScrollTrigger } = getGsap();
+    /* Read at effect time, not through the store: by the point this runs the
+       incoming route's modules have been evaluated, so a route with timelines
+       has already registered the GSAP driver. On a route without any, refresh
+       is a no-op and GSAP is never downloaded. */
+    const driver = getScrollDriver();
     const lenis = (window as LenisWindow).__lenis;
 
     if (lenis) {
@@ -43,8 +49,8 @@ export default function RouteScrollReset() {
        route's timelines and the browser has laid the page out, so pin
        distances are measured against final geometry rather than the outgoing
        page's. */
-    ScrollTrigger.refresh();
-    const raf = requestAnimationFrame(() => ScrollTrigger.refresh());
+    driver.refresh();
+    const raf = requestAnimationFrame(() => driver.refresh());
 
     return () => cancelAnimationFrame(raf);
   }, [pathname]);
