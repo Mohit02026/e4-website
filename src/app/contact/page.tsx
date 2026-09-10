@@ -166,9 +166,14 @@ export default function ContactPage() {
             <h2 className="max-w-xl">How engagements start.</h2>
           </Reveal>
           <ol className="mt-12 grid gap-10 md:grid-cols-2">
+            {/* Reveal goes inside the <li>, not around it. An <ol> may only
+                contain <li> children, and wrapping each one in Reveal's div put
+                a <div> between them — axe reported it as list/listitem
+                violations, and a screen reader stops announcing the item count
+                and position. */}
             {PROCESS_STEPS.map((step, i) => (
-              <Reveal key={step.number} delay={i * 0.05}>
-                <li className="list-none">
+              <li key={step.number} className="list-none">
+                <Reveal delay={i * 0.05}>
                   <p className="text-sm tracking-[0.16em] uppercase text-accent">
                     {step.number}
                   </p>
@@ -178,8 +183,8 @@ export default function ContactPage() {
                   <p className="mt-3 max-w-[34rem] text-text-muted">
                     {step.description}
                   </p>
-                </li>
-              </Reveal>
+                </Reveal>
+              </li>
             ))}
           </ol>
           <Reveal>
