@@ -22,6 +22,13 @@ const barlowCondensed = Barlow_Condensed({
    appeared in document.fonts as loaded — CSS weight matching sends a request
    for 500 down to 400, never to 300. The remaining weights all render
    (Barlow 600 included: it is `.article-body th`, live on 16 of 29 articles). */
+/* Lato ships 100/300/400/700/900 — there is no 500. `font-medium` sits on the
+   buttons, the uppercase eyebrow labels, the menu links and the large About
+   statements (126 rendered elements), and on all of them it is inert: CSS
+   weight matching resolves 500 down to 400. Declaring 500 here is a build
+   error, not a fix. Making those heavier means moving them to 700, which is a
+   design decision, so the markup is left alone and this is written down
+   instead. */
 const lato = Lato({
   variable: "--font-body",
   subsets: ["latin"],
