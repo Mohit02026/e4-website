@@ -16,14 +16,14 @@ export default function ContactPage() {
       {/* Hero */}
       <section className="px-6 pb-16 pt-20 md:px-10 md:pb-20 md:pt-28">
         <div className="mx-auto max-w-4xl text-center">
-          <Reveal>
+          <Reveal priority>
             <h1>
               Stop Guessing.
               <br />
               Start Scaling.
             </h1>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal priority>
             <p className="mt-6 text-sm font-medium uppercase tracking-widest text-text-muted">
               Contact Us
             </p>
@@ -37,7 +37,7 @@ export default function ContactPage() {
       {/* Form */}
       <section className="border-t border-line/20 px-6 py-20 md:px-10 md:py-28">
         <div className="mx-auto grid max-w-6xl gap-16 md:grid-cols-2">
-          <Reveal>
+          <Reveal priority>
             <p className="mb-3 text-sm font-medium uppercase tracking-widest text-text-muted">
               Send us a message now
             </p>
@@ -49,7 +49,7 @@ export default function ContactPage() {
               working, what&rsquo;s broken, and what to build next.
             </p>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal priority>
             <ContactFormLazy />
           </Reveal>
         </div>

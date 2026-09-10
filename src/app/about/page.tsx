@@ -17,7 +17,7 @@ export default function AboutPage() {
       {/* Hero */}
       <section className="px-6 pb-20 pt-20 md:px-10 md:pb-28 md:pt-28">
         <div className="mx-auto max-w-4xl text-center">
-          <Reveal>
+          <Reveal priority>
             <h1>Meet the people behind the work</h1>
           </Reveal>
         </div>
@@ -26,7 +26,7 @@ export default function AboutPage() {
       {/* Intro statement */}
       <section className="border-t border-line/20 px-6 py-24 md:px-10 md:py-32">
         <div className="mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
-          <Reveal>
+          <Reveal priority>
             {/* Not an <h2>. The reference carries this as bold text inside a
                 paragraph, so promoting it added a heading the original does not
                 have. Kept visually prominent, but out of the heading outline. */}
@@ -36,7 +36,7 @@ export default function AboutPage() {
               </strong>
             </p>
           </Reveal>
-          <Reveal delay={0.1}>
+          <Reveal priority>
             <p className="text-lg text-text-muted">
               Exchange Four was built on the belief that marketing works best
               when commercial thinking and creative strategy are aligned from
