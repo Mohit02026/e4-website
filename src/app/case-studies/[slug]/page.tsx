@@ -120,7 +120,9 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
                 src={study.image}
                 alt={`${study.client} — work produced by Exchange Four`}
                 fill
-                sizes="(min-width: 1024px) 52rem, 100vw"
+                /* Same 4rem of page gutter as the index rows: the slot is
+                   311px at a 375 viewport, not 375px. */
+                sizes="(min-width: 1024px) 52rem, calc(100vw - 4rem)"
                 className="object-cover"
                 priority
               />

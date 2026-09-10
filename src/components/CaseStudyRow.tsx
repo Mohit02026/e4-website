@@ -23,7 +23,14 @@ export default function CaseStudyRow({ study }: { study: CaseStudy }) {
               src={study.image}
               alt=""
               fill
-              sizes="(min-width: 768px) 16rem, 100vw"
+              /* The row is inside the page's 2rem gutters, so below 768px the
+                 slot is 100vw - 4rem, not 100vw — measured 311px at a 375
+                 viewport and 350px at 414. Claiming the full width made Next
+                 pick the next variant up on every device: w=750 where 640 was
+                 enough at 2x (38KB vs 28KB), w=1920 at 3x, and w=640 for a
+                 256px slot on a 1x desktop where 384 covers it (35KB vs 15KB).
+                 Same pixels per device, fewer bytes. */
+              sizes="(min-width: 768px) 16rem, calc(100vw - 4rem)"
               className="object-cover"
             />
           </div>
