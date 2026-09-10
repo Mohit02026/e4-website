@@ -11,8 +11,14 @@
    ========================================================================== */
 
 :root {
+  /* Bar height, shared by .navbar and the gold CTA so the two can never drift.
+     Hard-coding it in both places is what let the button end up 44px in a 65px
+     bar, floating 10px down on every screen above 991px. */
+  --e4-topbar-h: 65px;
+
   --e4-light: #f0e7e9;
   --e4-dark: #0c1f39;
+  --e4-gold: #b98d37;
   --e4-secondary: #194c8c;
   --e4-primary: #ae9ea1;
 
@@ -101,7 +107,7 @@ html.lenis body {
 }
 
 .navbar {
-  height: 65px;
+  height: var(--e4-topbar-h);
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   border-bottom: 1px solid var(--e4-lines-over-white);
@@ -153,29 +159,35 @@ html.lenis body {
   display: inline-flex;
   padding: 0;
   border: none;
-  background-color: #b98d37;
-  /* .topb is a flex row and defaults to stretch, so above 991px the button was
-     pulled to the logo's 63px while below it the mobile block centred it at
-     44px. Centring it here keeps its own height at every width. */
-  align-self: center;
+  background-color: var(--e4-gold);
+  /* Pinned to the top of the bar rather than centred. Centring it left the
+     button floating 10px down inside a 65px bar on every desktop width. */
+  align-self: flex-start;
 }
 
 .topb .topbtn a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  /* One size at every viewport. It was 124x63 on desktop and 84x41 below
-     991px, at two different font sizes. min-height rather than vertical
-     padding, so the target can never fall under 44px whatever the font does. */
-  min-height: 44px;
+  /* Fills the bar, and does so identically at every width — the button and the
+     bar read from the same variable. An explicit height rather than padding or
+     `align-self: stretch`: stretch would size it to whichever sibling happens
+     to be tallest, which is the logo, and that is 63px on desktop but 44px
+     below 991px. 65px is also far past the 24x24 minimum target size, which
+     was the original reason for touching this at all. */
+  height: var(--e4-topbar-h);
   padding: 0 1.5rem;
   font-size: 0.875rem;
   line-height: 1;
   white-space: nowrap;
-  /* Navy on the brand gold measures 5.45:1. White measured 3.03:1 — under the
-     4.5:1 minimum — and darkening the gold to rescue white text would have
-     changed a brand colour ported from the reference. */
-  color: var(--e4-dark);
+  /* White, at the user's request — the navy that fixed the contrast reading
+     killed the gold's warmth. This is 3.03:1 against the brand gold, which
+     clears the 3:1 large-text threshold but not the 4.5:1 one for text this
+     size, so it is a deliberate, owner-approved exception and an audit will
+     flag it again. Gold light enough to still look golden cannot carry white
+     14px text and pass; the alternatives are a bronze-dark gold (#8f6b25 gets
+     white to 4.89:1) or going back to navy (5.45:1). */
+  color: #fff;
 }
 
 /* The bar was authored desktop-only: a 4rem left inset, a 250px logo slot and
