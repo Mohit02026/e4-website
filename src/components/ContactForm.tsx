@@ -267,7 +267,13 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
           type="submit"
           disabled={isSubmitting}
           aria-busy={isSubmitting}
-          className="group relative mt-2 inline-block overflow-hidden bg-current px-10 py-4 text-sm font-medium tracking-wide text-bg transition-opacity disabled:opacity-60"
+          /* bg-text, not bg-current. `currentColor` for background-color
+             resolves against this element's OWN color, and `text-bg` sets that
+             color to the page background — so the two together painted a
+             171x52 button in background-on-background at a 1:1 contrast ratio.
+             It was there, focusable and clickable, just completely invisible:
+             the only way to send the form was to press Enter in a field. */
+          className="group relative mt-2 inline-block overflow-hidden bg-text px-10 py-4 text-sm font-medium tracking-wide text-bg transition-opacity disabled:opacity-60"
         >
           {isSubmitting ? "Please wait..." : "Send Message"}
         </button>
