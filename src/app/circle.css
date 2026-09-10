@@ -205,13 +205,21 @@ html.lenis body {
      one size at every width. Only the bar's own gutters change. */
 }
 
-body.homepage_body .navbar_component {
+/* Keyed on .circle-section — which only the homepage renders, and which is in
+   its server HTML — rather than on a body class added by an effect.
+
+   These two rules decide layout, so applying them after hydration moved the
+   hero down by the navbar's 65px and shrank it below 100svh until the class
+   landed: a dead-certain 0.080 layout shift on every single load, measured 8
+   times out of 8. Matching on markup the server already sent makes the
+   homepage's geometry true at first paint instead of one frame later. */
+body:has(.circle-section) .navbar_component {
   background-color: transparent;
 }
 
 /* The bar is fixed, so the homepage hero can start at y=0 with the nav floating
    over it (as the reference does). Every other page needs the height back. */
-body:not(.homepage_body) .main-wrapper {
+body:not(:has(.circle-section)) .main-wrapper {
   padding-top: 65px;
 }
 
