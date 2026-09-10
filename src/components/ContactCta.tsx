@@ -1,4 +1,4 @@
-import ContactForm from "@/components/ContactForm";
+import ContactFormLazy from "@/components/ContactFormLazy";
 
 /**
  * The contact section that closes the reference's inner pages.
@@ -27,7 +27,7 @@ export default function ContactCta() {
             </div>
 
             <div className="content_2 s_cfo_c2">
-              <ContactForm />
+              <ContactFormLazy />
             </div>
           </div>
         </div>

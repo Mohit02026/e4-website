@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Reveal from "@/components/Reveal";
 import Footer from "@/components/Footer";
-import ContactForm from "@/components/ContactForm";
+import ContactFormLazy from "@/components/ContactFormLazy";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/contact" },
@@ -50,7 +50,7 @@ export default function ContactPage() {
             </p>
           </Reveal>
           <Reveal delay={0.1}>
-            <ContactForm />
+            <ContactFormLazy />
           </Reveal>
         </div>
       </section>

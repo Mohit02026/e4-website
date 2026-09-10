@@ -72,6 +72,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${barlowCondensed.variable} ${lato.variable} antialiased`}
     >
       <body className="flex min-h-screen flex-col bg-bg text-text">
+        {/* Scroll-reveal sections start hidden and are shown by an observer.
+            Without this, a visitor whose scripts fail — or a crawler that does
+            not execute them — sees the page with most of its content invisible. */}
+        <noscript>
+          <style>{`.reveal{opacity:1;transform:none}`}</style>
+        </noscript>
         <SmoothScroll />
         <RouteScrollReset />
         <Navbar />
