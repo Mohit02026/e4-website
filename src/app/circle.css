@@ -38,10 +38,19 @@
    because a section that sits over the dark mask is authored light. */
 body.dark {
   background-color: var(--e4-secondary-bg);
+  /* The spoke labels are coloured for the light ground (4.53:1 there). Left
+     alone they stay #6f6769 while this background turns navy, which measures
+     3.01:1 — under the 4.5:1 minimum. The palette already carries the value
+     meant for a dark ground; overriding the variable fixes all three places it
+     is used at once, and only while this class is applied. */
+  --e4-text-secondary-light: var(--e4-text-secondary-dark);
 }
 
 body.red {
   background-color: var(--e4-tertiary-bg);
+  /* Worse again on the blue: #6f6769 measures 1.56:1 here and the dark-ground
+     value only reaches 2.75:1, so this phase needs the light text colour. */
+  --e4-text-secondary-light: var(--e4-text-secondary);
 }
 
 body.overflow-hidden {
@@ -839,6 +848,11 @@ body.red .menu-icon2_line-bottom {
   background-color: var(--e4-secondary-bg);
   justify-content: flex-start;
   align-items: flex-start;
+  /* This box paints its own navy ground, so the muted text inside it needs the
+     dark-ground value — the light-ground one measured 3.01:1 here, under the
+     4.5:1 minimum. Overriding the variable rather than the colour catches both
+     places inside this box that use it. */
+  --e4-text-secondary-light: var(--e4-text-secondary-dark);
 }
 
 .line_box_circle {
