@@ -16,10 +16,16 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["400", "500", "600", "700"],
 });
 
+/* Every declared weight becomes its own <link rel="preload" as="font">, which
+   competes for bandwidth ahead of scripts and images. 300 was never rendered:
+   swept across all 38 pages, no element computes to Lato 300, and it never
+   appeared in document.fonts as loaded — CSS weight matching sends a request
+   for 500 down to 400, never to 300. The remaining weights all render
+   (Barlow 600 included: it is `.article-body th`, live on 16 of 29 articles). */
 const lato = Lato({
   variable: "--font-body",
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
+  weight: ["400", "700"],
 });
 
 export const metadata: Metadata = {
