@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
 import { getPublishedPageByPath } from "@/lib/pages";
+import { SITE_URL } from "@/lib/site";
 import {
   excerptFromMarkdown,
   renderArticleHtml,
@@ -75,6 +76,65 @@ function formatDate(value: string | null) {
     : d.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
+/** Schema.org wants ISO 8601. Returns null rather than an "Invalid Date". */
+function isoDate(value: string | null) {
+  if (!value) return null;
+  const d = new Date(value);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+}
+
+/** Consumed off-page, so every URL has to be absolute. */
+function absolute(url: string | null) {
+  if (!url) return null;
+  return /^https?:\/\//i.test(url) ? url : new URL(url, SITE_URL).toString();
+}
+
+/**
+ * `Article` structured data, derived entirely from the row.
+ *
+ * Built per request rather than baked in, because articles are published daily
+ * by an automated pipeline — anything hardcoded here would be wrong by the next
+ * morning. Every field degrades to omitted rather than guessed: a missing image
+ * or date drops the property instead of emitting a placeholder, since invalid
+ * structured data is worse than absent structured data.
+ *
+ * `author` is the organisation. `pages` carries no author column, and Google
+ * requires the field, so attributing it to the company is both true and valid —
+ * add a real byline here the moment the pipeline provides one.
+ */
+function articleSchema(page: {
+  title: string | null;
+  path: string | null;
+  featured_image_url: string | null;
+  created_at: string | null;
+  last_published: string | null;
+}, slug: string, description: string | null) {
+  const url = absolute(page.path ?? `/blog/${slug}`);
+  const image = absolute(page.featured_image_url);
+  const published = isoDate(page.created_at);
+  const modified = isoDate(page.last_published) ?? published;
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    /* Google truncates headline around 110 characters. Left intact rather than
+       cut, so a long one is visibly a content problem instead of a silent one. */
+    headline: page.title ?? slug,
+    ...(description ? { description } : {}),
+    ...(url ? { url, mainEntityOfPage: { "@type": "WebPage", "@id": url } } : {}),
+    ...(image ? { image: [image] } : {}),
+    ...(published ? { datePublished: published } : {}),
+    ...(modified ? { dateModified: modified } : {}),
+    author: { "@type": "Organization", name: "Exchange Four Agency", url: SITE_URL },
+    publisher: {
+      "@type": "Organization",
+      name: "Exchange Four Agency",
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/eflogo.png`, width: 784, height: 274 },
+    },
+  };
+}
+
 export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">) {
   const { slug } = await params;
   const page = await getPublishedPageByPath(`/blog/${slug}`);
@@ -82,6 +142,13 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
   if (!page) notFound();
 
   const date = formatDate(page.last_published ?? page.created_at);
+
+  /* Same derivation as generateMetadata's description, so the schema and the
+     meta tag describe the article identically. */
+  const description =
+    page.meta_description?.trim() ||
+    (page.body_markdown ? excerptFromMarkdown(page.body_markdown) : null) ||
+    null;
 
   /* Markdown first. `body_html` is the same article passed through the
      pipeline's own converter, which drops tables and horizontal rules and
@@ -151,6 +218,14 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
           )}
         </div>
       </article>
+      <script
+        type="application/ld+json"
+        // Local object built from the row; `<` escaped so no future body copy
+        // or title can close the tag early.
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(articleSchema(page, slug, description)).replace(/</g, "\\u003c"),
+        }}
+      />
       <Footer />
     </>
   );
