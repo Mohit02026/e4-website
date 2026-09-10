@@ -183,10 +183,10 @@ export default function Navbar() {
           ))}
         </nav>
         <a
-          href="mailto:info@exchangefour.com"
+          href="mailto:avi@exchangefour.com"
           className="text-sm text-text-muted-on-dark"
         >
-          info@exchangefour.com
+          avi@exchangefour.com
         </a>
       </div>
     </header>

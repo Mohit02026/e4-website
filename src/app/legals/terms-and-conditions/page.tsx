@@ -98,7 +98,7 @@ export default function TermsPage() {
       <h2>Contact</h2>
       <p>
         Questions about these terms can go to{" "}
-        <a href="mailto:info@exchangefour.com">info@exchangefour.com</a>.
+        <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>.
       </p>
     </LegalPage>
   );

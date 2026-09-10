@@ -84,7 +84,7 @@ export default function CookiePage() {
       <h2>Contact</h2>
       <p>
         Questions about this policy can go to{" "}
-        <a href="mailto:info@exchangefour.com">info@exchangefour.com</a>.
+        <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>.
       </p>
     </LegalPage>
   );

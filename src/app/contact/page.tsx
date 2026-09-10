@@ -116,10 +116,10 @@ export default function ContactPage() {
             <p className="mt-6 max-w-sm text-text-muted">
               Would rather not use a form? Write to{" "}
               <a
-                href="mailto:info@exchangefour.com"
+                href="mailto:avi@exchangefour.com"
                 className="underline underline-offset-4 transition-opacity hover:opacity-70"
               >
-                info@exchangefour.com
+                avi@exchangefour.com
               </a>{" "}
               instead — it reaches the same people.
             </p>

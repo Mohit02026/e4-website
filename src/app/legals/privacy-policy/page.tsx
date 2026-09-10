@@ -100,7 +100,7 @@ export default function PrivacyPage() {
       </p>
       <p>
         Contact us at{" "}
-        <a href="mailto:info@exchangefour.com">info@exchangefour.com</a> and we
+        <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a> and we
         will respond. If you are not satisfied with our response, you may
         complain to the data protection authority for your country.
       </p>
@@ -121,7 +121,7 @@ export default function PrivacyPage() {
       <h2>Contact</h2>
       <p>
         Privacy questions and requests go to{" "}
-        <a href="mailto:info@exchangefour.com">info@exchangefour.com</a>.
+        <a href="mailto:avi@exchangefour.com">avi@exchangefour.com</a>.
       </p>
     </LegalPage>
   );

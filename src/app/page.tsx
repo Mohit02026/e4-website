@@ -22,7 +22,7 @@ const ORGANIZATION_SCHEMA = {
   "@type": "Organization",
   name: "Exchange Four Agency",
   url: SITE_URL,
-  email: "info@exchangefour.com",
+  email: "avi@exchangefour.com",
   description:
     "Your on-demand revenue engine. Proven strategy, AI intelligence, and accountable execution.",
   logo: {
