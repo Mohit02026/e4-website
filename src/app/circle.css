@@ -135,18 +135,38 @@ html.lenis body {
   padding: 8px 5px 0;
 }
 
+/* The gold CTA.
+   Padding lives on the anchor, not on this wrapper. With it here the gold box
+   measured 124x63 while the clickable link inside was only 64x19 — the whole
+   padded area looked pressable and wasn't, and 19px fails the 24x24 minimum
+   target size. Moving it makes the visual button and the hit area one thing. */
 .topb .topbtn {
-  display: inline-block;
-  padding: 20px 30px;
+  display: inline-flex;
+  padding: 0;
   border: none;
   background-color: #b98d37;
-  color: #fff;
+  /* .topb is a flex row and defaults to stretch, so above 991px the button was
+     pulled to the logo's 63px while below it the mobile block centred it at
+     44px. Centring it here keeps its own height at every width. */
+  align-self: center;
 }
 
 .topb .topbtn a {
-  position: relative;
-  top: 3px;
-  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* One size at every viewport. It was 124x63 on desktop and 84x41 below
+     991px, at two different font sizes. min-height rather than vertical
+     padding, so the target can never fall under 44px whatever the font does. */
+  min-height: 44px;
+  padding: 0 1.5rem;
+  font-size: 0.875rem;
+  line-height: 1;
+  white-space: nowrap;
+  /* Navy on the brand gold measures 5.45:1. White measured 3.03:1 — under the
+     4.5:1 minimum — and darkening the gold to rescue white text would have
+     changed a brand colour ported from the reference. */
+  color: var(--e4-dark);
 }
 
 /* The bar was authored desktop-only: a 4rem left inset, a 250px logo slot and
@@ -172,11 +192,8 @@ html.lenis body {
     padding: 6px 0 0;
   }
 
-  .topb .topbtn {
-    padding: 12px 16px;
-    font-size: 0.8125rem;
-    white-space: nowrap;
-  }
+  /* No size override for .topbtn here any more — the button is deliberately
+     one size at every width. Only the bar's own gutters change. */
 }
 
 body.homepage_body .navbar_component {

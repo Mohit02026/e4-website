@@ -141,8 +141,11 @@ export default async function CaseStudyPage({ params }: PageProps<"/case-studies
           {note?.about && (
             <Section title={`About ${study.client}`}>
               <p className="text-[1.0625rem] leading-[1.55] text-text-muted">{note.about}</p>
+              {/* Full-strength muted below, not /70: at 70% this measured
+                  3.16:1 against the page background, under the 4.5:1 minimum
+                  for text this size. */}
               {note.aboutSource && (
-                <p className="mt-3 text-[0.8125rem] text-text-muted/70">
+                <p className="mt-3 text-[0.8125rem] text-text-muted">
                   Source: {note.aboutSource.label}
                   {note.aboutSource.archivedYear
                     ? ` (archived ${note.aboutSource.archivedYear})`
