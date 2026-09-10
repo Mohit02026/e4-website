@@ -177,16 +177,19 @@ html.lenis body {
      was the original reason for touching this at all. */
   height: var(--e4-topbar-h);
   padding: 0 1.5rem;
-  font-size: 0.875rem;
+  /* 20px/700 is load-bearing, not styling. White on the brand gold is 3.03:1,
+     under the 4.5:1 AA minimum for normal text — but WCAG applies a 3:1
+     threshold to large text, which is >=18.66px bold or >=24px regular. At this
+     size and weight the label qualifies and 3.03:1 passes, so the gold and the
+     white both stay exactly as they are.
+
+     The margin is 0.03. Anything that lightens --e4-gold, or drops this below
+     18.66px or below 700, puts it back in violation. If that ever needs to
+     change, switch the colour to #1a1a1a (5.74:1) rather than shaving this. */
+  font-size: 1.25rem;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
-  /* White, at the user's request — the navy that fixed the contrast reading
-     killed the gold's warmth. This is 3.03:1 against the brand gold, which
-     clears the 3:1 large-text threshold but not the 4.5:1 one for text this
-     size, so it is a deliberate, owner-approved exception and an audit will
-     flag it again. Gold light enough to still look golden cannot carry white
-     14px text and pass; the alternatives are a bronze-dark gold (#8f6b25 gets
-     white to 4.89:1) or going back to navy (5.45:1). */
   color: #fff;
 }
 
