@@ -58,12 +58,27 @@ export type PageRow = {
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;
+  /**
+   * When the row's content last changed, as distinct from when it was
+   * published. An automated pass edits `body_markdown` on already-published
+   * articles to add internal links and stamps this; `last_published` stays put.
+   *
+   * This column used to be a bulk backfill and was deliberately ignored — five
+   * rows once shared the stamp 2026-08-20T02:17:50. That is no longer true: as
+   * of 2026-09-22 all 45 published rows carry a distinct value, and 22 of them
+   * are later than their `last_published`. The sitemap reads it for that
+   * reason; nothing user-facing does.
+   */
+  last_modified: string | null;
   created_at: string | null;
 };
 
-/** Columns the index needs — no point pulling body_html for a list of links. */
+/**
+ * Columns the index needs — no point pulling body_html for a list of links.
+ * `last_modified` is here for the sitemap, which shares this query.
+ */
 const LIST_COLUMNS =
-  "path, url, title, target_keyword, featured_image_url, status, last_published, created_at";
+  "path, url, title, target_keyword, featured_image_url, status, last_published, last_modified, created_at";
 
 /** Leading slash, no trailing slash, so DB values and request paths compare equal. */
 export function normalisePath(path: string): string {

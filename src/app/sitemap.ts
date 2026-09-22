@@ -18,12 +18,41 @@ const STATIC_ROUTES = [
   "/legals/cookie-policy",
 ];
 
-/** `last_published` is per-article; `last_modified` is a bulk backfill and lies. */
-function publishedAt(page: PageRow): Date | null {
-  const stamp = page.last_published ?? page.created_at;
+function parseDate(stamp: string | null): Date | null {
   if (!stamp) return null;
   const date = new Date(stamp);
   return Number.isNaN(date.getTime()) ? null : date;
+}
+
+/** When the article was published. Drives display order and the index's date. */
+function publishedAt(page: PageRow): Date | null {
+  return parseDate(page.last_published) ?? parseDate(page.created_at);
+}
+
+/**
+ * What `<lastmod>` should say: the later of publication and last content edit.
+ *
+ * This used to be `last_published` alone, on the grounds that `last_modified`
+ * was a bulk backfill that lied — five rows once shared a single stamp. That
+ * has stopped being true. An automated pass now edits `body_markdown` on
+ * already-published articles to add internal links and stamps `last_modified`
+ * per row; all 45 published rows carry a distinct value and 22 are later than
+ * their `last_published`. Reporting only the publish date told crawlers those
+ * edits never happened, so none of them were a reason to re-crawl.
+ *
+ * Takes the maximum rather than preferring `last_modified`, because a row where
+ * publication is the later of the two is a row whose content has not been
+ * touched since — and going backwards would be a fresh lie in the other
+ * direction.
+ */
+function lastModifiedAt(page: PageRow): Date | null {
+  const candidates = [
+    parseDate(page.last_published),
+    parseDate(page.last_modified),
+  ].filter((d): d is Date => d !== null);
+
+  if (!candidates.length) return parseDate(page.created_at);
+  return new Date(Math.max(...candidates.map((d) => d.getTime())));
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -40,7 +69,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // Authoritative route from `path`; host comes from SITE_URL, never from the
     // stored `url`.
     if (!page.path) return [];
-    const lastModified = publishedAt(page);
+    const lastModified = lastModifiedAt(page);
     return [{
       url: `${SITE_URL}${normalisePath(page.path)}`,
       ...(lastModified ? { lastModified } : {}),
@@ -50,7 +79,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   });
 
   /* The index legitimately changes when an article is published, so it gets the
-     newest article's date. */
+     newest article's date — `publishedAt`, deliberately not `lastModifiedAt`.
+     The index lists titles and dates; an internal-link edit inside an article
+     body does not alter it, so inheriting that edit's timestamp would claim a
+     change this page did not have. */
   const newestArticle = pages
     .map(publishedAt)
     .filter((d): d is Date => d !== null)
