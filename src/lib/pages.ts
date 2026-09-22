@@ -25,23 +25,36 @@ export type PageRow = {
   body_markdown: string | null;
   target_keyword: string | null;
   /**
-   * Not yet a column on `pages` — declared optional so it flows through the
-   * moment the content pipeline adds it, with no code change here. Until then
-   * the article route derives a description from the body. A target keyword is
-   * a search phrase, not a summary, and must never be used for this.
+   * The pipeline's own summary. Populated on all 45 published rows as of
+   * 2026-09-22, so the article route's body-excerpt fallback is effectively
+   * dead code — kept only for a row that somehow arrives without one.
+   *
+   * A target keyword is a search phrase, not a summary, and must never be used
+   * for this: that is what previously put "fractional cmo cost" where the
+   * description belongs.
    */
   meta_description?: string | null;
   /**
    * Search-result title, separate from `title` so the two can differ — a `<h1>`
-   * can run long, a `<title>` gets truncated around 60 characters. Also not yet
-   * a column on `pages`, so every article currently falls back to `title`.
+   * can run long, a `<title>` gets truncated around 60 characters. Populated on
+   * 40 of 45 published rows; the remaining five fall back to `title`.
    *
-   * Deliberately absent from LIST_COLUMNS below: PostgREST errors on a column
-   * that does not exist, so naming it there would break the whole blog index
-   * until the pipeline adds it. `getPublishedPageByPath` selects `*`, which
-   * simply omits the key until then.
+   * Deliberately absent from LIST_COLUMNS below. That was originally because
+   * the column did not exist and PostgREST errors on an unknown one, which
+   * would have taken the whole blog index down; it now exists, but the index
+   * renders `title` and has no use for it. Same for the two below.
    */
   meta_title?: string | null;
+  /**
+   * JSON-LD written by the content pipeline, rendered verbatim by the article
+   * route when present. Populated on 24 of 45 published rows as of 2026-09-22;
+   * the rest fall back to the schema the article route derives itself.
+   *
+   * Typed loosely because nothing here can vouch for the shape: it is whatever
+   * the pipeline wrote. `pipelineSchema` in the article route parses and
+   * validates it before it reaches a `<script>` tag.
+   */
+  schema_json?: Record<string, unknown> | string | null;
   featured_image_url: string | null;
   status: string | null;
   last_published: string | null;

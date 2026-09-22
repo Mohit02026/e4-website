@@ -64,7 +64,10 @@ export default function AboutPage() {
           <div className="mt-16 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {TEAM.map((member, i) => (
               <Reveal key={member.name} delay={i * 0.1}>
-                <div className="group border border-line/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-line/60 hover:shadow-lg hover:shadow-line/10">
+                <div
+                  id={member.slug}
+                  className="group border border-line/20 p-8 transition-all duration-300 hover:-translate-y-1 hover:border-line/60 hover:shadow-lg hover:shadow-line/10"
+                >
                   <div className="mb-6 aspect-square w-full overflow-hidden bg-gradient-to-br from-line/20 to-accent/10 transition-transform duration-500 group-hover:scale-[1.02]">
                     {member.image ? (
                       /* Plain <img>: these are static files under /public and the

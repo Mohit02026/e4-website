@@ -200,11 +200,21 @@ export const VALUE_PROPS = [
  * the Webflow CDN returns 403 for an unpublished site and there are no Wayback
  * snapshots. Real photos have to come from the client.
  */
-export type TeamMember = { name: string; title: string; image?: string };
+export type TeamMember = {
+  name: string;
+  title: string;
+  image?: string;
+  /**
+   * Anchor id for the card, so something off-page can link to this person.
+   * Only set where a link actually exists — every article's `author.url` in
+   * lib/author points at one of these.
+   */
+  slug?: string;
+};
 
 export const TEAM: TeamMember[] = [
   { name: "Devin Angus", title: "Co-Founder & CEO" },
-  { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist" },
+  { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist", slug: "avi-vatsa" },
   { name: "Ryan Bester", title: "Key Accounts Manager" },
 ];
 

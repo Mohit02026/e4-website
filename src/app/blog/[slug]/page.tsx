@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import Footer from "@/components/Footer";
+import { authorSchema } from "@/lib/author";
 import { getPublishedPageByPath } from "@/lib/pages";
 import { SITE_URL } from "@/lib/site";
 import {
@@ -25,9 +26,8 @@ export async function generateMetadata(
 
   /* `meta_title` drives the <title> tag only — the <h1> below keeps reading
      `title`, because the two have different jobs: a heading can run long, a
-     search result is cut off around 60 characters. Falls back to `title` so an
-     article without one (which is all of them until the column is backfilled)
-     never renders an empty <title>.
+     search result is cut off around 60 characters. Falls back to `title` so the
+     five of 45 published rows without one never render an empty <title>.
 
      No " | Exchange Four Agency" suffix here, unlike every other route on the
      site. That is the content pipeline's decision: appending 23 characters to a
@@ -44,9 +44,9 @@ export async function generateMetadata(
   const canonicalPath = page.path ?? path;
 
   /* This was `page.target_keyword`, which put a bare search phrase where the
-     summary goes — on the search result and on every shared link. The pipeline
-     has no description column yet, so until it does we take the article's own
-     opening lines, which is what a description is meant to be. */
+     summary goes — on the search result and on every shared link. `meta_description`
+     is populated on all 45 published rows, so the body-excerpt branch below is
+     effectively dead; it stays as insurance for a row that arrives without one. */
   const description =
     page.meta_description?.trim() ||
     (page.body_markdown ? excerptFromMarkdown(page.body_markdown) : null) ||
@@ -90,7 +90,45 @@ function absolute(url: string | null) {
 }
 
 /**
- * `Article` structured data, derived entirely from the row.
+ * The content pipeline's own JSON-LD, when it supplies any.
+ *
+ * Live: the pipeline writes `pages.schema_json` on 24 of 45 published rows as of
+ * 2026-09-22, and those articles render its JSON rather than the schema derived
+ * below. The remaining rows fall through. Written before the column had a single
+ * value, precisely so it would start working without a deploy on this side.
+ *
+ * Returned parsed, never passed through as raw text. The value ends up inside a
+ * `<script>` tag, and a malformed one would emit broken structured data on every
+ * article — which is worse than emitting none, because Google trusts a valid
+ * absence and penalises an invalid presence. Anything that is not an object
+ * carrying both `@context` and `@type` is rejected in favour of the locally
+ * derived schema below.
+ *
+ * Note the tradeoff being accepted: a blob written once at publish time cannot
+ * track a later edit, so if a title is changed afterwards its `headline` will
+ * contradict the visible `<h1>`. The locally derived version cannot drift that
+ * way because it is rebuilt from the row on every request.
+ */
+function pipelineSchema(value: unknown): Record<string, unknown> | null {
+  if (!value) return null;
+
+  // jsonb arrives already parsed; a text column arrives as a string.
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return null;
+  const obj = parsed as Record<string, unknown>;
+  return obj["@context"] && obj["@type"] ? obj : null;
+}
+
+/**
+ * `BlogPosting` structured data, derived entirely from the row.
  *
  * Built per request rather than baked in, because articles are published daily
  * by an automated pipeline — anything hardcoded here would be wrong by the next
@@ -98,9 +136,9 @@ function absolute(url: string | null) {
  * or date drops the property instead of emitting a placeholder, since invalid
  * structured data is worse than absent structured data.
  *
- * `author` is the organisation. `pages` carries no author column, and Google
- * requires the field, so attributing it to the company is both true and valid —
- * add a real byline here the moment the pipeline provides one.
+ * `author` is a named `Person`, not the organisation. A real, verifiable byline
+ * is a stronger authorship signal than a company name, and the byline is
+ * already stated in the body of every article — see lib/author.
  */
 function articleSchema(page: {
   title: string | null;
@@ -116,7 +154,9 @@ function articleSchema(page: {
 
   return {
     "@context": "https://schema.org",
-    "@type": "Article",
+    /* `BlogPosting` rather than `Article` — a valid subtype of it, and the
+       accurate one for /blog. No difference in how Google treats them. */
+    "@type": "BlogPosting",
     /* Google truncates headline around 110 characters. Left intact rather than
        cut, so a long one is visibly a content problem instead of a silent one. */
     headline: page.title ?? slug,
@@ -125,7 +165,7 @@ function articleSchema(page: {
     ...(image ? { image: [image] } : {}),
     ...(published ? { datePublished: published } : {}),
     ...(modified ? { dateModified: modified } : {}),
-    author: { "@type": "Organization", name: "Exchange Four Agency", url: SITE_URL },
+    author: authorSchema(),
     publisher: {
       "@type": "Organization",
       name: "Exchange Four Agency",
@@ -149,6 +189,11 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
     page.meta_description?.trim() ||
     (page.body_markdown ? excerptFromMarkdown(page.body_markdown) : null) ||
     null;
+
+  /* The pipeline's own JSON-LD wins when it supplies a usable one, since it can
+     say more than this route can see; ours is the fallback, not the loser. */
+  const schema =
+    pipelineSchema(page.schema_json) ?? articleSchema(page, slug, description);
 
   /* Markdown first. `body_html` is the same article passed through the
      pipeline's own converter, which drops tables and horizontal rules and
@@ -220,10 +265,11 @@ export default async function ArticlePage({ params }: PageProps<"/blog/[slug]">)
       </article>
       <script
         type="application/ld+json"
-        // Local object built from the row; `<` escaped so no future body copy
-        // or title can close the tag early.
+        // Serialised from a parsed object, never from stored text; `<` escaped
+        // so no title, body copy or pipeline-supplied value can close the tag
+        // early.
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(articleSchema(page, slug, description)).replace(/</g, "\\u003c"),
+          __html: JSON.stringify(schema).replace(/</g, "\\u003c"),
         }}
       />
       <Footer />
