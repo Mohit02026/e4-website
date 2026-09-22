@@ -89,6 +89,15 @@ function absolute(url: string | null) {
   return /^https?:\/\//i.test(url) ? url : new URL(url, SITE_URL).toString();
 }
 
+/** Latest of several stamps, ignoring nulls and unparseable values. */
+function latestIso(...stamps: (string | null)[]) {
+  const times = stamps
+    .map((s) => (s ? new Date(s) : null))
+    .filter((d): d is Date => d !== null && !Number.isNaN(d.getTime()))
+    .map((d) => d.getTime());
+  return times.length ? new Date(Math.max(...times)).toISOString() : null;
+}
+
 /**
  * The content pipeline's own JSON-LD, when it supplies any.
  *
@@ -146,11 +155,19 @@ function articleSchema(page: {
   featured_image_url: string | null;
   created_at: string | null;
   last_published: string | null;
+  last_modified: string | null;
 }, slug: string, description: string | null) {
   const url = absolute(page.path ?? `/blog/${slug}`);
   const image = absolute(page.featured_image_url);
   const published = isoDate(page.created_at);
-  const modified = isoDate(page.last_published) ?? published;
+
+  /* The later of publication and last content edit — the same rule the sitemap
+     applies to <lastmod>. This used to read `last_published` alone, which meant
+     the sitemap reported an edit while the JSON-LD on that very URL denied it:
+     nine articles disagreed with themselves that way. An automated pass edits
+     `body_markdown` on published articles and stamps `last_modified`, so a page
+     really can change long after it was published. */
+  const modified = latestIso(page.last_published, page.last_modified) ?? published;
 
   return {
     "@context": "https://schema.org",
