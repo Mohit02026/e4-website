@@ -15,13 +15,21 @@ import { SITE_ID } from "@/lib/site";
  * on status explicitly anyway: it documents intent at the call site and keeps
  * the app correct if the policy is ever loosened.
  *
- * Every query ALSO filters on `site_id`. This table is shared with at least one
- * other website and RLS does not separate tenants — the anon key reads every
- * published row regardless of owner. Omitting the filter is what put eight of
- * another company's articles onto exchangefour.com URLs that 404, in the blog
- * index and the sitemap, where Google crawled them. Both functions below are
- * the only reads of this table in the codebase; adding a third means adding the
- * filter too.
+ * Reads go through `pages_exchangefour`, a per-tenant view holding only this
+ * site's published rows — not the shared `pages` table underneath it. The table
+ * is shared with at least one other website, and reading it unfiltered is what
+ * put eight of another company's articles onto exchangefour.com URLs that 404,
+ * in the blog index and the sitemap, where Google crawled them.
+ *
+ * The `site_id` filter stays anyway. It is redundant against this view by
+ * construction, and that is the point: two independent guards, so neither one
+ * being wrong on its own can leak another tenant.
+ *
+ * Reading `pages` directly is being revoked for this key. Once it is, a query
+ * against the base table returns zero rows rather than another client's
+ * content — an empty blog, which is loud and gets fixed, instead of a competitor's
+ * articles under this brand, which nobody notices. Do not "fix" a future empty
+ * result by pointing a query back at `pages`.
  */
 
 export type PageRow = {
@@ -30,7 +38,14 @@ export type PageRow = {
   /** Denormalised absolute URL. Display/debugging only — never for routing. */
   url: string | null;
   title: string | null;
-  body_html: string | null;
+  /**
+   * Not exposed by `pages_exchangefour`, so this is always undefined in
+   * practice — optional rather than `string | null` because claiming a column
+   * the view cannot return is a type that lies. The article route still has a
+   * fallback that reads it; that fallback is now unreachable, kept only because
+   * it costs nothing and `body_markdown` is present on 46 of 46 rows.
+   */
+  body_html?: string | null;
   body_markdown: string | null;
   target_keyword: string | null;
   /**
@@ -83,7 +98,7 @@ export type PageRow = {
 };
 
 /**
- * Columns the index needs — no point pulling body_html for a list of links.
+ * Columns the index needs — no point pulling article bodies for a list of links.
  * `last_modified` is here for the sitemap, which shares this query.
  */
 const LIST_COLUMNS =
@@ -97,7 +112,7 @@ export function normalisePath(path: string): string {
 
 export async function listPublishedPages(): Promise<PageRow[]> {
   const { data, error } = await getSupabase()
-    .from("pages")
+    .from("pages_exchangefour")
     .select(LIST_COLUMNS)
     .eq("site_id", SITE_ID)
     .eq("status", "published")
@@ -123,7 +138,7 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
   if (target === "/") return null;
 
   const { data, error } = await getSupabase()
-    .from("pages")
+    .from("pages_exchangefour")
     .select("*")
     .eq("site_id", SITE_ID)
     .eq("status", "published")
