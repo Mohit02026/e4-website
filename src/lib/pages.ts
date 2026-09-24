@@ -1,4 +1,5 @@
 import { getSupabase } from "@/lib/supabase";
+import { SITE_ID } from "@/lib/site";
 
 /**
  * Read access to the `pages` table — published SEO content written by the
@@ -13,6 +14,14 @@ import { getSupabase } from "@/lib/supabase";
  * RLS already restricts the anon key to published rows, but every query filters
  * on status explicitly anyway: it documents intent at the call site and keeps
  * the app correct if the policy is ever loosened.
+ *
+ * Every query ALSO filters on `site_id`. This table is shared with at least one
+ * other website and RLS does not separate tenants — the anon key reads every
+ * published row regardless of owner. Omitting the filter is what put eight of
+ * another company's articles onto exchangefour.com URLs that 404, in the blog
+ * index and the sitemap, where Google crawled them. Both functions below are
+ * the only reads of this table in the codebase; adding a third means adding the
+ * filter too.
  */
 
 export type PageRow = {
@@ -90,6 +99,7 @@ export async function listPublishedPages(): Promise<PageRow[]> {
   const { data, error } = await getSupabase()
     .from("pages")
     .select(LIST_COLUMNS)
+    .eq("site_id", SITE_ID)
     .eq("status", "published")
     // last_published is nullable; nulls sort last so rows without a date don't
     // jump to the top.
@@ -115,6 +125,7 @@ export async function getPublishedPageByPath(path: string): Promise<PageRow | nu
   const { data, error } = await getSupabase()
     .from("pages")
     .select("*")
+    .eq("site_id", SITE_ID)
     .eq("status", "published")
     .eq("path", target)
     .limit(1);
