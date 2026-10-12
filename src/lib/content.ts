@@ -215,7 +215,14 @@ export type TeamMember = {
 export const TEAM: TeamMember[] = [
   { name: "Devin Angus", title: "Co-Founder & CEO" },
   { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist", slug: "avi-vatsa" },
-  { name: "Ryan Bester", title: "Key Accounts Manager" },
+  {
+    name: "Ryan Bester",
+    title: "Key Accounts Manager",
+    /* Pre-cropped square: the card is `aspect-square` with `object-cover`, and
+       a plain <img> means nothing resizes this at build time — whatever is here
+       is what every visitor downloads. 700x700 webp, 71KB. */
+    image: "/team/ryan-bester.webp",
+  },
 ];
 
 /** "Devin Angus" -> "DA". Used when no photo is supplied. */
