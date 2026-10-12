@@ -4,21 +4,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useId, useState } from "react";
-import emailjs from "@emailjs/browser";
-import {
-  EMAILJS_PUBLIC_KEY,
-  EMAILJS_SERVICE_ID,
-  EMAILJS_TEMPLATE_ID,
-  isEmailJsConfigured,
-} from "@/lib/emailjs";
 import { captureFirstTouch, readAttribution } from "@/lib/attribution";
 import FormField from "@/components/FormField";
 
 /**
- * Field names are `yourname` / `youremail` / `field` / `checkbox` to match the
- * previous site exactly. Those are the variable names its EmailJS template
- * resolves, because the old page used `sendForm`, which derives params from the
- * input `name` attributes. Renaming them would deliver emails with blank values.
+ * Field names are `yourname` / `youremail` / `field` / `checkbox`, inherited
+ * from the previous site. They originally had to match that site's EmailJS
+ * template, which resolved variables from the input `name` attributes. EmailJS
+ * is gone and nothing depends on these names any more — they are kept only
+ * because renaming them is churn with no benefit.
  *
  * maxlength mirrors the original markup (256 / 256 / 5000).
  */
@@ -99,67 +93,22 @@ export default function ContactForm({ compact = false }: { compact?: boolean }) 
   async function onSubmit(data: FormData) {
     setErrorMessage(null);
 
-    const recorded = await record(data);
-
-    if (!isEmailJsConfigured()) {
-      /* No notifier configured. If the enquiry is in the CRM it is not lost, so
-         say so rather than telling someone their message vanished. */
-      if (recorded) {
-        setStatus("success");
-        reset();
-        return;
-      }
-      setErrorMessage("The form is not configured. Please email us directly.");
-      setStatus("error");
-      return;
-    }
-
-    try {
-      /* `send` rather than `sendForm`: it takes the validated, trimmed values
-         instead of re-reading the DOM, needs no ref, and keeps the honeypot out
-         of the payload. The keys are exactly the params `sendForm` would have
-         produced, so the existing template is unaffected. */
-      await emailjs.send(
-        EMAILJS_SERVICE_ID!,
-        EMAILJS_TEMPLATE_ID!,
-        {
-          yourname: data.yourname,
-          youremail: data.youremail,
-          field: data.field,
-          checkbox: "Yes",
-        },
-        {
-          publicKey: EMAILJS_PUBLIC_KEY!,
-          // There is no server in this path, so these are the only limits
-          // available: refuse headless browsers, and throttle repeat sends
-          // from the same visitor.
-          blockHeadless: true,
-          limitRate: { throttle: 60_000 },
-        },
-      );
-
-      setStatus("success");
-      reset();
-    } catch (error) {
-      // EmailJS rejects with { status, text }. Surface nothing from it beyond a
-      // generic line — it can echo account detail — but keep the real reason in
-      // the console for debugging.
-      console.error("EmailJS error:", error);
-
-      /* The notification failed, but if the enquiry reached the CRM a human
-         will still see it. Only both paths failing is a real failure, and only
-         then is it honest to ask someone to try again. */
-      if (recorded) {
-        setStatus("success");
-        reset();
-        return;
-      }
-
+    /* One path now. The route answers ok when the enquiry reached the CRM or
+       the notification email — losing one of the two still leaves a human able
+       to act on it, so only losing both is worth telling the visitor about.
+       This used to be followed by a second send from the browser via EmailJS;
+       that is gone, and with it the case where someone saw "Thank you" for a
+       message nothing on our side had a record of. */
+    if (!(await record(data))) {
       setErrorMessage(
         "Could not send your message. Please try again or email us directly.",
       );
       setStatus("error");
+      return;
     }
+
+    setStatus("success");
+    reset();
   }
 
   if (status === "success") {

@@ -6,14 +6,14 @@ import { useEffect, useRef, useState } from "react";
 /**
  * Loads the contact form only once it is near the viewport.
  *
- * The form pulls zod, react-hook-form and the EmailJS client into one ~315KB
- * chunk, and it renders on 27 of the site's 32 pages — every case study, every
- * service page — where it sits below the fold. Every one of those pages was
- * downloading a form's validation stack before it could paint.
+ * The form pulls zod and react-hook-form into one ~312KB chunk (75KB gzipped),
+ * and it renders on 27 of the site's 32 pages — every case study, every service
+ * page — where it sits below the fold. Every one of those pages was downloading
+ * a form's validation stack before it could paint.
  *
  * `ssr: false` keeps it out of the server HTML. Nothing is lost: the form
- * already cannot work without JavaScript, since submission is a browser call to
- * EmailJS. The section heading and copy around it stay server-rendered.
+ * cannot work without JavaScript either way, since submitting is a `fetch` to
+ * /api/contact. The section heading and copy around it stay server-rendered.
  */
 const ContactForm = dynamic(() => import("@/components/ContactForm"), { ssr: false });
 
