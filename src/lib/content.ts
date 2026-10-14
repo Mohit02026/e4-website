@@ -219,10 +219,15 @@ export type TeamMember = {
 };
 
 export const TEAM: TeamMember[] = [
-  { name: "Devin Angus", title: "Co-Founder & CEO", image: "/team/devin-angus.webp" },
+  { name: "Devin Angus", title: "Co-Founder", image: "/team/devin-angus.webp" },
   {
     name: "Avi Vatsa",
-    title: "Co-Founder & Chief Strategist",
+    /* CEO here, matching the article bylines and the `jobTitle` in lib/author.
+       This page used to name Devin as CEO and Avi as Chief Strategist, which
+       contradicted the rest of the site: 64 of 65 published articles state that
+       Avi is CEO, and Devin is named in none of them. One office, one holder —
+       so the title moved here rather than the bylines being rewritten. */
+    title: "Co-Founder & CEO",
     slug: "avi-vatsa",
     image: "/team/avi-vatsa.webp",
   },

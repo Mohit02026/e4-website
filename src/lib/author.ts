@@ -17,11 +17,12 @@ import { SITE_URL } from "@/lib/site";
  */
 export const ARTICLE_AUTHOR = {
   name: "Avi Vatsa",
-  /* "CEO" matches what the article bylines have said publicly on all 29
-     published posts. Note /about's team grid still reads "Co-Founder & Chief
-     Strategist" for this person and names someone else as CEO — the two are
-     inconsistent on the live site, and that is a copy decision, not a code
-     one. This follows the bylines because they are the higher-volume claim. */
+  /* Matches the article bylines — 64 of 65 published posts state it — and, as
+     of 2026-10-14, /about's team card too. Those two disagreed for a month:
+     /about named Devin Angus as CEO while every byline named Avi. Resolved in
+     favour of the bylines, since Devin is named in none of the articles. If
+     this ever changes, `TEAM` in lib/content has to change with it — a site
+     that names two CEOs weakens the authorship signal this exists to carry. */
   jobTitle: "CEO",
   /** Anchor on /about. Must stay in step with the team card's `slug`. */
   slug: "avi-vatsa",
