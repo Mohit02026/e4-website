@@ -191,8 +191,14 @@ export const VALUE_PROPS = [
 ];
 
 /**
- * `image` is a path under /public, e.g. "/team/devin-angus.jpg". Leave it out
- * and the card renders an initials monogram instead of an empty box.
+ * `image` is a path under /public. Leave it out and the card renders an
+ * initials monogram instead of an empty box — that fallback now covers nobody,
+ * since all three photos arrived from the client on 2026-10-14.
+ *
+ * Each file is pre-cropped square at 700x700 and converted to webp. The card is
+ * `aspect-square` with `object-cover` and uses a plain <img>, so nothing is
+ * resized at build time: whatever sits in /public is exactly what every visitor
+ * downloads, and any framing not done here is done blind by the browser.
  *
  * The previous site's photos are not reusable: its markup pointed at Webflow
  * template placeholders (Sidney-Lindner, Patty-Essenburg, Sean) — stock images
@@ -213,16 +219,14 @@ export type TeamMember = {
 };
 
 export const TEAM: TeamMember[] = [
-  { name: "Devin Angus", title: "Co-Founder & CEO" },
-  { name: "Avi Vatsa", title: "Co-Founder & Chief Strategist", slug: "avi-vatsa" },
+  { name: "Devin Angus", title: "Co-Founder & CEO", image: "/team/devin-angus.webp" },
   {
-    name: "Ryan Bester",
-    title: "Key Accounts Manager",
-    /* Pre-cropped square: the card is `aspect-square` with `object-cover`, and
-       a plain <img> means nothing resizes this at build time — whatever is here
-       is what every visitor downloads. 700x700 webp, 71KB. */
-    image: "/team/ryan-bester.webp",
+    name: "Avi Vatsa",
+    title: "Co-Founder & Chief Strategist",
+    slug: "avi-vatsa",
+    image: "/team/avi-vatsa.webp",
   },
+  { name: "Ryan Bester", title: "Key Accounts Manager", image: "/team/ryan-bester.webp" },
 ];
 
 /** "Devin Angus" -> "DA". Used when no photo is supplied. */
